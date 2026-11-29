@@ -4,7 +4,8 @@
 |---|---|
 | `setup.ps1` | Разовая идемпотентная настройка: junction скиллов, глобальные скиллы, `.env`, проверка зависимостей. |
 | `link-skills.ps1` | Junction'ы глобальных скиллов OpenCode и Superpowers в `~/.dsh/skills`. |
-| `sync-secrets.ps1` | Сборка `.env` из `secrets/.env` + `secrets/collegelms.env` с сохранением локальных ключей. |
+| `sync-secrets.ps1` | Сборка `.env` из `secrets/.env` + `secrets/collegelms.env` с сохранением локальных ключей (Windows). |
+| `sync-secrets.sh` | То же для Linux/VPS: берёт локальный checkout `~/.secrets`, по умолчанию синхронизирует только проектные ключи. |
 | `github-mcp.cmd` | Запуск GitHub MCP server с токеном из `gh auth token` (без секрета в конфиге). |
 | `session-analytics.mjs` | Анализ сессий DSH: модели, токены, скиллы, MCP, плагины, субагенты. |
 | `install-session-analytics.ps1` | Установка анализатора в `~/.dsh/session-analytics` и задача планировщика каждые 10 минут. |
@@ -25,6 +26,20 @@ Copy-Item <путь-к-secrets>\dsh.patch.yml `
 И открыть **новую** сессию: политика моделей и права фиксируются при создании.
 Bundle в профиле не используется — все MCP-серверы и настройки находятся в
 этом одном `cordis.patch.yml`.
+
+## Linux / VPS
+
+На рабочей машине и на VPS профиль DSH отсутствует, `pwsh` не установлен —
+используется `sync-secrets.sh`:
+
+```bash
+scripts/dsh/sync-secrets.sh            # обновить ./.env из ~/.secrets (проектные ключи)
+scripts/dsh/sync-secrets.sh --all      # полный merge, включая общие секреты (как .ps1)
+scripts/dsh/sync-secrets.sh --no-pull  # не делать git pull в ~/.secrets
+```
+
+Скрипт не печатает значения, пишет `.env` атомарно с правами `600` и сохраняет
+локальные ключи, которых нет в `secrets`.
 
 ## Конфиг профиля
 

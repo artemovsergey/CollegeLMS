@@ -2184,8 +2184,7 @@ public class ScheduleCorrectionService(
                 DayOfWeek = history.DayOfWeek,
                 Week = history.Week,
                 ScheduleChanged = scheduleChanged,
-                Message =
-                    message
+                Message = message
                     ?? "Пару уже изменили или перезагрузили расписание: запись журнала удалена, расписание не тронуто.",
             }
         );

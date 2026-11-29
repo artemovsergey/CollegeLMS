@@ -184,8 +184,7 @@ public sealed class CorrectionApplyEngine(AppDbContext db, IBellScheduleService 
     {
         var result = new SimulationResult();
 
-        var targets =
-            forcedTargets?.ToList()
+        var targets = forcedTargets?.ToList()
             ?? positions
                 .Where(p => p.GroupId != Guid.Empty)
                 .Select(p => (p.GroupId, (DayOfWeek)p.DayOfWeek, p.Week))
@@ -966,8 +965,8 @@ public sealed class CorrectionApplyEngine(AppDbContext db, IBellScheduleService 
 
             // В журнал идёт запись «добавлено» на каждого преподавателя: что
             // снято в паре назначения и откуда пришёл перенос — её поля Removed*.
-            var freed =
-                MatchFreedSource(slotSources, entry) ?? MatchFreedSource(movedSources, entry);
+            var freed = MatchFreedSource(slotSources, entry)
+                ?? MatchFreedSource(movedSources, entry);
             freedSources.Add(freed);
             var history = BuildHistory(
                 position,

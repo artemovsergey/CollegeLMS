@@ -37,8 +37,7 @@ public class MaxInitDataValidatorTests
             Encoding.UTF8.GetBytes("WebAppData"),
             Encoding.UTF8.GetBytes(BotToken)
         );
-        var hash =
-            hashOverride
+        var hash = hashOverride
             ?? Convert
                 .ToHexString(HMACSHA256.HashData(secret, Encoding.UTF8.GetBytes(launch)))
                 .ToLowerInvariant();

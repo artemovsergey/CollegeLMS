@@ -518,8 +518,8 @@ public static class DataSeeder
                     continue;
 
                 var title = post.GetProperty("title").GetProperty("rendered").GetString() ?? "";
-                var contentHtml =
-                    post.GetProperty("content").GetProperty("rendered").GetString() ?? "";
+                var contentHtml = post.GetProperty("content").GetProperty("rendered").GetString()
+                    ?? "";
                 var dateStr = post.GetProperty("date").GetString() ?? "";
                 var status = post.GetProperty("status").GetString() ?? "";
 

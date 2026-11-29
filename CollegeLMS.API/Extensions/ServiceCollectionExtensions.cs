@@ -110,16 +110,14 @@ public static class ServiceCollectionExtensions
     {
         services.AddCors(o =>
         {
-            o.AddPolicy(
-                "AllowFrontend",
-                p =>
-                    p.WithOrigins(
-                            config.GetSection("Cors:Origins").Get<string[]>()
-                                ?? ["http://localhost:3000"]
-                        )
-                        .AllowAnyHeader()
-                        .AllowAnyMethod()
-                        .AllowCredentials()
+            o.AddPolicy("AllowFrontend", p =>
+                p.WithOrigins(
+                        config.GetSection("Cors:Origins").Get<string[]>()
+                            ?? ["http://localhost:3000"]
+                    )
+                    .AllowAnyHeader()
+                    .AllowAnyMethod()
+                    .AllowCredentials()
             );
         });
 
@@ -191,14 +189,11 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ILiveDashboardService, LiveDashboardService>();
         services.AddScoped<INewsService, NewsService>();
         services.AddScoped<IWordPressImportService, WordPressImportService>();
-        services.AddHttpClient(
-            "stvcc",
-            c =>
-            {
-                c.Timeout = TimeSpan.FromSeconds(5);
-                c.DefaultRequestHeaders.UserAgent.ParseAdd("CollegeLMS/1.0");
-            }
-        );
+        services.AddHttpClient("stvcc", c =>
+        {
+            c.Timeout = TimeSpan.FromSeconds(5);
+            c.DefaultRequestHeaders.UserAgent.ParseAdd("CollegeLMS/1.0");
+        });
         services.AddScoped<IStvccHealthService, StvccHealthService>();
         services.AddScoped<IScheduleService, ScheduleService>();
         services.AddScoped<IFeedbackService, FeedbackService>();
@@ -253,47 +248,41 @@ public static class ServiceCollectionExtensions
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            options.AddPolicy(
-                "SearchPolicy",
-                context =>
-                    RateLimitPartition.GetFixedWindowLimiter(
-                        partitionKey: GetClientIp(context),
-                        factory: _ => new FixedWindowRateLimiterOptions
-                        {
-                            PermitLimit = 30,
-                            Window = TimeSpan.FromMinutes(1),
-                            QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
-                            QueueLimit = 0,
-                        }
-                    )
+            options.AddPolicy("SearchPolicy", context =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    partitionKey: GetClientIp(context),
+                    factory: _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 30,
+                        Window = TimeSpan.FromMinutes(1),
+                        QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                        QueueLimit = 0,
+                    }
+                )
             );
-            options.AddPolicy(
-                "AuthPolicy",
-                context =>
-                    RateLimitPartition.GetFixedWindowLimiter(
-                        partitionKey: GetClientIp(context),
-                        factory: _ => new FixedWindowRateLimiterOptions
-                        {
-                            PermitLimit = 5,
-                            Window = TimeSpan.FromMinutes(1),
-                            QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
-                            QueueLimit = 0,
-                        }
-                    )
+            options.AddPolicy("AuthPolicy", context =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    partitionKey: GetClientIp(context),
+                    factory: _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 5,
+                        Window = TimeSpan.FromMinutes(1),
+                        QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                        QueueLimit = 0,
+                    }
+                )
             );
-            options.AddPolicy(
-                "ExportPolicy",
-                context =>
-                    RateLimitPartition.GetFixedWindowLimiter(
-                        partitionKey: GetClientIp(context),
-                        factory: _ => new FixedWindowRateLimiterOptions
-                        {
-                            PermitLimit = 10,
-                            Window = TimeSpan.FromMinutes(1),
-                            QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
-                            QueueLimit = 0,
-                        }
-                    )
+            options.AddPolicy("ExportPolicy", context =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    partitionKey: GetClientIp(context),
+                    factory: _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 10,
+                        Window = TimeSpan.FromMinutes(1),
+                        QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                        QueueLimit = 0,
+                    }
+                )
             );
         });
 

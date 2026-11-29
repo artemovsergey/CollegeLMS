@@ -315,19 +315,16 @@ public class ExamCorrectionApplyTests : IDisposable
         var group = await SeedGroupAsync();
         var teacherId = Guid.NewGuid();
 
-        var errors = await ValidateExamAsync(
-            group,
-            p =>
-            {
-                p.TeacherId = teacherId;
-                p.TeacherName = "Иванов И.И.";
-                p.Note = "сам.р.";
-                p.RemovedSubject = "Физика";
-                p.RemovedTeacherId = teacherId;
-                p.RemovedTeacherName = "Петров П.П.";
-                p.RemovedNumberPair = 2;
-            }
-        );
+        var errors = await ValidateExamAsync(group, p =>
+        {
+            p.TeacherId = teacherId;
+            p.TeacherName = "Иванов И.И.";
+            p.Note = "сам.р.";
+            p.RemovedSubject = "Физика";
+            p.RemovedTeacherId = teacherId;
+            p.RemovedTeacherName = "Петров П.П.";
+            p.RemovedNumberPair = 2;
+        });
 
         errors
             .Should()
