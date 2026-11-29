@@ -20,6 +20,10 @@ RUN --mount=type=cache,id=nuget,sharing=locked,target=/root/.nuget/packages \
     dotnet build -c Release -o /app/build && \
     dotnet publish -c Release -o /app/publish /p:UseAppHost=false
 
+# В образе нужны только linux-x64 нативы (QuestPDF, SkiaSharp). Остальные RID
+# (arm, musl, osx, win) добавляют ~480 МБ и на сервере не используются.
+RUN find /app/publish/runtimes -mindepth 1 -maxdepth 1 -type d ! -name linux-x64 -exec rm -rf {} +
+
 FROM base AS final
 WORKDIR /app
 COPY --from=build /app/publish .
