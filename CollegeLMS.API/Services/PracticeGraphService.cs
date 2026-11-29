@@ -27,8 +27,7 @@ public class PracticeGraphService(AppDbContext db, IConfiguration config) : IPra
     private static readonly Regex DateRegex = new(@"\d{2}\.\d{2}\.\d{4}", RegexOptions.Compiled);
     private static readonly Regex NumberRegex = new(@"\d+", RegexOptions.Compiled);
 
-    private readonly string _templatePath =
-        config["PracticeGraphTemplatePath"]
+    private readonly string _templatePath = config["PracticeGraphTemplatePath"]
         ?? Path.Combine("..", "import", "templates", "Шаблон графика УП.docx");
 
     public async Task<Result<PracticeGraphPreviewResponse>> PreviewImportAsync(
@@ -297,8 +296,9 @@ public class PracticeGraphService(AppDbContext db, IConfiguration config) : IPra
 
         var dateFrom = practices.Min(p => p.DateFrom);
         var dateTo = practices.Max(p => p.DateTo);
-        var practiceName =
-            practices.Select(p => p.Name).FirstOrDefault(n => !string.IsNullOrWhiteSpace(n))
+        var practiceName = practices
+            .Select(p => p.Name)
+            .FirstOrDefault(n => !string.IsNullOrWhiteSpace(n))
             ?? string.Empty;
 
         using var output = new MemoryStream();

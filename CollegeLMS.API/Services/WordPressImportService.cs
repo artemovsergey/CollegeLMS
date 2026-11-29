@@ -38,39 +38,30 @@ public class WordPressImportService(
                 try
                 {
                     await importAction(token);
-                    await UpdateJobAsync(
-                        jobId,
-                        job =>
-                        {
-                            job.Status = token.IsCancellationRequested ? "cancelled" : "completed";
-                            job.CompletedAt = DateTime.UtcNow;
-                        }
-                    );
+                    await UpdateJobAsync(jobId, job =>
+                    {
+                        job.Status = token.IsCancellationRequested ? "cancelled" : "completed";
+                        job.CompletedAt = DateTime.UtcNow;
+                    });
                 }
                 catch (OperationCanceledException)
                 {
-                    await UpdateJobAsync(
-                        jobId,
-                        job =>
-                        {
-                            job.Status = "cancelled";
-                            job.CompletedAt = DateTime.UtcNow;
-                        }
-                    );
+                    await UpdateJobAsync(jobId, job =>
+                    {
+                        job.Status = "cancelled";
+                        job.CompletedAt = DateTime.UtcNow;
+                    });
                 }
                 catch (Exception ex)
                 {
                     logger.LogError(ex, "Import {ImportId} failed", jobId);
-                    await UpdateJobAsync(
-                        jobId,
-                        job =>
-                        {
-                            job.Status = "failed";
-                            job.CompletedAt = DateTime.UtcNow;
-                            job.ErrorCount = 1;
-                            job.ErrorMessages = [ex.Message];
-                        }
-                    );
+                    await UpdateJobAsync(jobId, job =>
+                    {
+                        job.Status = "failed";
+                        job.CompletedAt = DateTime.UtcNow;
+                        job.ErrorCount = 1;
+                        job.ErrorMessages = [ex.Message];
+                    });
                 }
                 finally
                 {
@@ -179,14 +170,11 @@ public class WordPressImportService(
 
             if (jobId.HasValue)
             {
-                await UpdateJobAsync(
-                    jobId.Value,
-                    job =>
-                    {
-                        job.Total = totalPosts > 0 ? totalPosts : totalPages * 100;
-                        job.Processed = 0;
-                    }
-                );
+                await UpdateJobAsync(jobId.Value, job =>
+                {
+                    job.Total = totalPosts > 0 ? totalPosts : totalPages * 100;
+                    job.Processed = 0;
+                });
             }
 
             for (int page = 1; page <= totalPages; page++)

@@ -970,28 +970,25 @@ public class CorrectionBatchServiceTests : IDisposable
         // снятие. В пакете остаются только два типа — добавление и снятие.
         var group = await SeedGroupAsync();
 
-        using var stream = BuildWorkbook(
-            "Корректировка на 10.09.2026 г.",
-            ws =>
-            {
-                ws.Cell(7, 1).Value = group.Name;
-                ws.Cell(7, 2).Value = "ОБП и ЗР";
-                ws.Cell(7, 3).Value = "Абатуров С.А.";
-                ws.Cell(7, 4).Value = "Математика";
-                ws.Cell(7, 5).Value = "Марченко И.А.";
-                ws.Cell(7, 6).Value = 2;
-                ws.Cell(8, 1).Value = group.Name;
-                ws.Cell(8, 4).Value = "Математика";
-                ws.Cell(8, 5).Value = "Марченко И.А.";
-                ws.Cell(8, 6).Value = 5;
-                ws.Cell(8, 7).Value = "вм.4 п.";
-                ws.Cell(9, 1).Value = group.Name;
-                ws.Cell(9, 2).Value = "Физика";
-                ws.Cell(9, 3).Value = "Марченко И.А.";
-                ws.Cell(9, 6).Value = 4;
-                ws.Cell(9, 7).Value = "снять";
-            }
-        );
+        using var stream = BuildWorkbook("Корректировка на 10.09.2026 г.", ws =>
+        {
+            ws.Cell(7, 1).Value = group.Name;
+            ws.Cell(7, 2).Value = "ОБП и ЗР";
+            ws.Cell(7, 3).Value = "Абатуров С.А.";
+            ws.Cell(7, 4).Value = "Математика";
+            ws.Cell(7, 5).Value = "Марченко И.А.";
+            ws.Cell(7, 6).Value = 2;
+            ws.Cell(8, 1).Value = group.Name;
+            ws.Cell(8, 4).Value = "Математика";
+            ws.Cell(8, 5).Value = "Марченко И.А.";
+            ws.Cell(8, 6).Value = 5;
+            ws.Cell(8, 7).Value = "вм.4 п.";
+            ws.Cell(9, 1).Value = group.Name;
+            ws.Cell(9, 2).Value = "Физика";
+            ws.Cell(9, 3).Value = "Марченко И.А.";
+            ws.Cell(9, 6).Value = 4;
+            ws.Cell(9, 7).Value = "снять";
+        });
 
         var imported = await _sut.ImportAsync(stream, Guid.NewGuid(), CancellationToken.None);
 
@@ -1028,17 +1025,14 @@ public class CorrectionBatchServiceTests : IDisposable
         // файле пустая — пара «откуда» живёт в примечании «вм.X».
         var group = await SeedGroupAsync();
 
-        using var stream = BuildWorkbook(
-            "Корректировка на 11.09.2026 г.",
-            ws =>
-            {
-                ws.Cell(7, 1).Value = group.Name;
-                ws.Cell(7, 4).Value = "Математика";
-                ws.Cell(7, 5).Value = "Марченко И.А.";
-                ws.Cell(7, 6).Value = 2;
-                ws.Cell(7, 7).Value = "вм.4 п.";
-            }
-        );
+        using var stream = BuildWorkbook("Корректировка на 11.09.2026 г.", ws =>
+        {
+            ws.Cell(7, 1).Value = group.Name;
+            ws.Cell(7, 4).Value = "Математика";
+            ws.Cell(7, 5).Value = "Марченко И.А.";
+            ws.Cell(7, 6).Value = 2;
+            ws.Cell(7, 7).Value = "вм.4 п.";
+        });
 
         var imported = await _sut.ImportAsync(stream, Guid.NewGuid(), CancellationToken.None);
         imported.IsSuccess.Should().BeTrue();
@@ -1091,19 +1085,16 @@ public class CorrectionBatchServiceTests : IDisposable
         // и здесь показывал занятие, которого в файле нет.
         var group = await SeedGroupAsync();
 
-        using var stream = BuildWorkbook(
-            "Корректировка на 11.09.2026 г.",
-            ws =>
-            {
-                ws.Cell(7, 1).Value = group.Name;
-                ws.Cell(7, 2).Value = "ОБПиЗР";
-                ws.Cell(7, 3).Value = "Марченко И.А.";
-                ws.Cell(7, 4).Value = "ОБП и ЗР";
-                ws.Cell(7, 5).Value = "Марченко И.А.";
-                ws.Cell(7, 6).Value = 2;
-                ws.Cell(7, 7).Value = "вм.4 п.";
-            }
-        );
+        using var stream = BuildWorkbook("Корректировка на 11.09.2026 г.", ws =>
+        {
+            ws.Cell(7, 1).Value = group.Name;
+            ws.Cell(7, 2).Value = "ОБПиЗР";
+            ws.Cell(7, 3).Value = "Марченко И.А.";
+            ws.Cell(7, 4).Value = "ОБП и ЗР";
+            ws.Cell(7, 5).Value = "Марченко И.А.";
+            ws.Cell(7, 6).Value = 2;
+            ws.Cell(7, 7).Value = "вм.4 п.";
+        });
 
         var imported = await _sut.ImportAsync(stream, Guid.NewGuid(), CancellationToken.None);
         imported.IsSuccess.Should().BeTrue();
@@ -1134,19 +1125,16 @@ public class CorrectionBatchServiceTests : IDisposable
         // признак переноса ложный и графа «снимается» остаётся заполненной.
         var group = await SeedGroupAsync();
 
-        using var stream = BuildWorkbook(
-            "Корректировка на 11.09.2026 г.",
-            ws =>
-            {
-                ws.Cell(7, 1).Value = group.Name;
-                ws.Cell(7, 2).Value = "Физика";
-                ws.Cell(7, 3).Value = "Иванов И.И.";
-                ws.Cell(7, 4).Value = "Математика";
-                ws.Cell(7, 5).Value = "Марченко И.А.";
-                ws.Cell(7, 6).Value = 2;
-                ws.Cell(7, 7).Value = "вм.4 п.";
-            }
-        );
+        using var stream = BuildWorkbook("Корректировка на 11.09.2026 г.", ws =>
+        {
+            ws.Cell(7, 1).Value = group.Name;
+            ws.Cell(7, 2).Value = "Физика";
+            ws.Cell(7, 3).Value = "Иванов И.И.";
+            ws.Cell(7, 4).Value = "Математика";
+            ws.Cell(7, 5).Value = "Марченко И.А.";
+            ws.Cell(7, 6).Value = 2;
+            ws.Cell(7, 7).Value = "вм.4 п.";
+        });
 
         var imported = await _sut.ImportAsync(stream, Guid.NewGuid(), CancellationToken.None);
         imported.IsSuccess.Should().BeTrue();
@@ -1162,19 +1150,16 @@ public class CorrectionBatchServiceTests : IDisposable
         // занятие, и его действительно снимают. Колонка «снимается» заполнена.
         var group = await SeedGroupAsync();
 
-        using var stream = BuildWorkbook(
-            "Корректировка на 11.09.2026 г.",
-            ws =>
-            {
-                ws.Cell(7, 1).Value = group.Name;
-                ws.Cell(7, 2).Value = "Физика";
-                ws.Cell(7, 3).Value = "Иванов И.И.";
-                ws.Cell(7, 4).Value = "Математика";
-                ws.Cell(7, 5).Value = "Марченко И.А.";
-                ws.Cell(7, 6).Value = 2;
-                ws.Cell(7, 7).Value = "вм.4 п.";
-            }
-        );
+        using var stream = BuildWorkbook("Корректировка на 11.09.2026 г.", ws =>
+        {
+            ws.Cell(7, 1).Value = group.Name;
+            ws.Cell(7, 2).Value = "Физика";
+            ws.Cell(7, 3).Value = "Иванов И.И.";
+            ws.Cell(7, 4).Value = "Математика";
+            ws.Cell(7, 5).Value = "Марченко И.А.";
+            ws.Cell(7, 6).Value = 2;
+            ws.Cell(7, 7).Value = "вм.4 п.";
+        });
 
         var imported = await _sut.ImportAsync(stream, Guid.NewGuid(), CancellationToken.None);
         imported.IsSuccess.Should().BeTrue();
@@ -1201,16 +1186,13 @@ public class CorrectionBatchServiceTests : IDisposable
     {
         await SeedTeacherAsync();
 
-        using var stream = BuildWorkbook(
-            "Корректировка на 08.09.2026 г.",
-            ws =>
-            {
-                ws.Cell(7, 1).Value = "ИНВ-999";
-                ws.Cell(7, 4).Value = "Математика";
-                ws.Cell(7, 5).Value = "Марченко И.А.";
-                ws.Cell(7, 6).Value = 4;
-            }
-        );
+        using var stream = BuildWorkbook("Корректировка на 08.09.2026 г.", ws =>
+        {
+            ws.Cell(7, 1).Value = "ИНВ-999";
+            ws.Cell(7, 4).Value = "Математика";
+            ws.Cell(7, 5).Value = "Марченко И.А.";
+            ws.Cell(7, 6).Value = 4;
+        });
 
         var result = await _sut.ImportAsync(stream, Guid.NewGuid(), CancellationToken.None);
 
@@ -1226,16 +1208,13 @@ public class CorrectionBatchServiceTests : IDisposable
     [Fact]
     public async Task ImportAsync_StructuralError_DoesNotCreateBatch()
     {
-        using var stream = BuildWorkbook(
-            "без даты",
-            ws =>
-            {
-                ws.Cell(7, 1).Value = "ПО-262";
-                ws.Cell(7, 4).Value = "Математика";
-                ws.Cell(7, 5).Value = "Марченко И.А.";
-                ws.Cell(7, 6).Value = 4;
-            }
-        );
+        using var stream = BuildWorkbook("без даты", ws =>
+        {
+            ws.Cell(7, 1).Value = "ПО-262";
+            ws.Cell(7, 4).Value = "Математика";
+            ws.Cell(7, 5).Value = "Марченко И.А.";
+            ws.Cell(7, 6).Value = 4;
+        });
 
         var result = await _sut.ImportAsync(stream, Guid.NewGuid(), CancellationToken.None);
 
@@ -1459,20 +1438,17 @@ public class CorrectionBatchServiceTests : IDisposable
         var group = await SeedGroupAsync();
         var teacher = await SeedTeacherAsync();
 
-        using var stream = BuildWorkbook(
-            "Корректировка на 08.09.2026 г.",
-            ws =>
-            {
-                ws.Cell(7, 1).Value = group.Name;
-                ws.Cell(7, 4).Value = "Математика";
-                ws.Cell(7, 5).Value = "Марченко И.А.";
-                ws.Cell(7, 6).Value = 4;
-                ws.Cell(8, 1).Value = group.Name;
-                ws.Cell(8, 2).Value = "Математика";
-                ws.Cell(8, 3).Value = "Марченко И.А.";
-                ws.Cell(8, 6).Value = 4;
-            }
-        );
+        using var stream = BuildWorkbook("Корректировка на 08.09.2026 г.", ws =>
+        {
+            ws.Cell(7, 1).Value = group.Name;
+            ws.Cell(7, 4).Value = "Математика";
+            ws.Cell(7, 5).Value = "Марченко И.А.";
+            ws.Cell(7, 6).Value = 4;
+            ws.Cell(8, 1).Value = group.Name;
+            ws.Cell(8, 2).Value = "Математика";
+            ws.Cell(8, 3).Value = "Марченко И.А.";
+            ws.Cell(8, 6).Value = 4;
+        });
 
         var imported = await _sut.ImportAsync(stream, Guid.NewGuid(), CancellationToken.None);
 

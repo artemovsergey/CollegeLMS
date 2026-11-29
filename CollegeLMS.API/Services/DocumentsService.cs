@@ -11,11 +11,11 @@ public class DocumentsService(IConfiguration config) : IDocumentsService
     private const string DocxContentType =
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
-    private readonly string _schedulePath =
-        config["TemplatesPath"] ?? Path.Combine("..", "import", "schedule");
+    private readonly string _schedulePath = config["TemplatesPath"]
+        ?? Path.Combine("..", "import", "schedule");
 
-    private readonly string _practicePath =
-        config["PracticeTemplatesPath"] ?? Path.Combine("..", "import", "templates");
+    private readonly string _practicePath = config["PracticeTemplatesPath"]
+        ?? Path.Combine("..", "import", "templates");
 
     private (
         string FileName,

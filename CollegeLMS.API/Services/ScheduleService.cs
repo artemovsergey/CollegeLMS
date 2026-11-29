@@ -108,16 +108,15 @@ public class ScheduleService(
         // Пары «только для информирования» («сам.р» без «+») в базе расписания
         // нет — они приходят из журнала и показываются рядом с настоящими
         // парами, чтобы пометка была видна студентам и преподавателю.
-        var informational =
-            await BuildInformationalAsync(
-                groupId,
-                teacherId,
-                dayOfWeek ?? (period == "day" ? today.DayOfWeek : null),
-                week,
-                items,
-                bellByDay,
-                ct
-            ) ?? [];
+        var informational = await BuildInformationalAsync(
+            groupId,
+            teacherId,
+            dayOfWeek ?? (period == "day" ? today.DayOfWeek : null),
+            week,
+            items,
+            bellByDay,
+            ct
+        ) ?? [];
 
         dtos.AddRange(informational);
 

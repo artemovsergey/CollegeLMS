@@ -66,6 +66,11 @@ Bundle `dsh-collegelms` больше не используется, отдель
 - `pwsh -File scripts/dsh/sync-secrets.ps1` собирает `.env` из
   `secrets/.env` + `secrets/collegelms.env`, сохраняя локальные ключи
   (`OPENCODE_*`, `AGENTBRIDGE_PORT`). Значения не печатает.
+- На Linux/VPS (нет `pwsh`) — `scripts/dsh/sync-secrets.sh`: источником
+  служит локальный checkout `~/.secrets`, по умолчанию синхронизируются
+  только ключи из `.env.example` и уже лежащие в `.env` (инфраструктурные
+  секреты — VPS, Telegram, VPN, GIT_SCC — в проектный файл не попадают);
+  полный merge — флаг `--all`.
 - `.env` в `.gitignore`; `.env.bak-*` не создавать.
 - `OPENCODE_GO_API_KEY` — в credential store DSH (Settings → Models).
 - GitHub-токен — в keyring `gh`; в конфиг и чат не копировать.

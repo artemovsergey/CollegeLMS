@@ -24,9 +24,8 @@ builder.Services.AddSingleton(TimeZoneProvider.Resolve(builder.Configuration["Ma
 // EF Core
 builder.Services.AddDbContext<MaxBotDbContext>(options =>
     options
-        .UseNpgsql(
-            builder.Configuration.GetConnectionString("DefaultConnection"),
-            npgsql => npgsql.MigrationsAssembly(typeof(MaxBotDbContext).Assembly.FullName)
+        .UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"), npgsql =>
+            npgsql.MigrationsAssembly(typeof(MaxBotDbContext).Assembly.FullName)
         )
         .UseSnakeCaseNamingConvention()
 );
@@ -140,14 +139,11 @@ using (var scope = app.Services.CreateScope())
     );
 }
 
-app.MapGet(
-    "/health",
-    async (MaxBotDbContext db) =>
-    {
-        var canConnect = await db.Database.CanConnectAsync();
-        return Results.Ok(new { status = canConnect ? "ok" : "db unreachable" });
-    }
-);
+app.MapGet("/health", async (MaxBotDbContext db) =>
+{
+    var canConnect = await db.Database.CanConnectAsync();
+    return Results.Ok(new { status = canConnect ? "ok" : "db unreachable" });
+});
 
 // Уведомления об изменениях расписания от API CollegeLMS.
 // Fail-safe: любые исключения логируются и не пробрасываются наружу.

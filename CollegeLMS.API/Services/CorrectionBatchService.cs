@@ -391,10 +391,9 @@ public class CorrectionBatchService(
         if (error is not null)
             return Result<CorrectionPositionResponse>.Fail(error, 400);
 
-        var maxRow =
-            await db
-                .CorrectionPositions.Where(p => p.BatchId == batchId)
-                .MaxAsync(p => (int?)p.Row, ct)
+        var maxRow = await db
+            .CorrectionPositions.Where(p => p.BatchId == batchId)
+            .MaxAsync(p => (int?)p.Row, ct)
             ?? 0;
 
         var position = new CorrectionPosition

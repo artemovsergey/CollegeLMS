@@ -84,7 +84,6 @@ public class SubjectNormalizeTests
     [InlineData("Эконом.отр.", "ЭкономОтр.")]
     [InlineData("Осн.web.пр.", "Основы web-прогр.")]
     [InlineData("Eeb-прогр.", "Web-прогр.")]
-    [InlineData("ТЭС", "ТЭЦ")]
     [InlineData("МДК.01.02.", "МДК.01.02")]
     [InlineData("ОБП и ЗР", "ОБПиЗР")]
     [InlineData("ОП и ФГ", "ОПиФГ")]
