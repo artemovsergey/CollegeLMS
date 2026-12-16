@@ -26,4 +26,7 @@ public class MaxBotOptions
 
     /// <summary>Секрет внутреннего endpoint профиля (заголовок X-Internal-Secret).</summary>
     public string InternalSecret { get; set; } = "";
+
+    /// <summary>Новогоднее оформление сообщений. Включено по умолчанию.</summary>
+    public bool NewYearTheme { get; set; } = true;
 }
