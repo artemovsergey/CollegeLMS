@@ -315,7 +315,11 @@ public class MaxBotService : BackgroundService
         var greeting = HolidayTheme.Greeting(newYear);
         await _max.SendMessageAsync(
             chatId,
-            (newYear ? $"{HolidayTheme.Tree} *Расписание колледжа* {HolidayTheme.Snowflake}" : "📚 *Расписание колледжа*")
+            (
+                newYear
+                    ? $"{HolidayTheme.Tree} *Расписание колледжа* {HolidayTheme.Snowflake}"
+                    : "📚 *Расписание колледжа*"
+            )
                 + "\n\n"
                 + (greeting.Length > 0 ? greeting + "\n\n" : "")
                 + "Я бот расписания: слежу за изменениями и присылаю расписание на день.\n\n"
@@ -776,7 +780,8 @@ public class MaxBotService : BackgroundService
             : null;
         var entity = groupName ?? teacherName ?? "не задан";
 
-        var text = $"⚙️ *{HolidayTheme.Suffix("Настройки", _options.NewYearTheme)}*\n\nТекущий выбор: {entity}";
+        var text =
+            $"⚙️ *{HolidayTheme.Suffix("Настройки", _options.NewYearTheme)}*\n\nТекущий выбор: {entity}";
 
         var buttons = new List<List<MaxButton>>
         {
