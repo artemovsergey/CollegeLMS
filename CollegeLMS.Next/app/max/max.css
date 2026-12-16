@@ -1124,6 +1124,7 @@
    быть у зеркального отражения лампы. */
 .max-app--newyear .max-schedule__pair {
   position: relative;
+  --bauble-base: var(--destructive);
   border-radius: 50%;
   color: var(--destructive-foreground);
   background:
@@ -1151,23 +1152,36 @@
       transparent 54%,
       color-mix(in srgb, var(--fg) 30%, transparent) 100%
     ),
-    /* стекло: тёплый центр, насыщенный красный, тёмный край */
+    /* стекло: тёплый центр, насыщенный цвет, тёмный край */
     radial-gradient(
       circle at 38% 32%,
-      color-mix(in srgb, var(--destructive) 72%, var(--warning)) 0 12%,
-      var(--destructive) 48%,
-      color-mix(in srgb, var(--destructive) 62%, var(--fg)) 100%
+      color-mix(in srgb, var(--bauble-base) 72%, var(--warning)) 0 12%,
+      var(--bauble-base) 48%,
+      color-mix(in srgb, var(--bauble-base) 62%, var(--fg)) 100%
     );
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--fg) 10%, transparent),
     0 1px 3px color-mix(in srgb, var(--fg) 22%, transparent);
 }
 
+/* Разноцветные шары: стекло чередуется по строкам расписания. Текст берём
+   --background: он белый в светлой теме и тёмный в тёмной, т.е. контрастный
+   и к насыщенному зелёному, и к синему стеклу. */
+.max-app--newyear .max-schedule__cell:nth-child(3n + 2) .max-schedule__pair {
+  --bauble-base: var(--success);
+  color: var(--background);
+}
+
+.max-app--newyear .max-schedule__cell:nth-child(3n) .max-schedule__pair {
+  --bauble-base: var(--accent-themed);
+  color: var(--background);
+}
+
 /* Ушко подвеса: тонкое латунное кольцо над шапочкой. */
 .max-app--newyear .max-schedule__pair::before {
   content: "";
   position: absolute;
-  top: -4px;
+  top: -8px;
   left: 50%;
   width: 5px;
   height: 5px;
@@ -1182,7 +1196,7 @@
 .max-app--newyear .max-schedule__pair::after {
   content: "";
   position: absolute;
-  top: 1px;
+  top: -2px;
   left: 50%;
   width: 12px;
   height: 5px;
