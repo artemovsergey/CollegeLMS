@@ -1058,31 +1058,26 @@
   }
 }
 
-/* Текущая пара: обрамление превращено в крупную переливающуюся гирлянду.
+/* Текущая пара: по периметру ячейки висит гирлянда из провода и лампочек.
    Движение включается только без reduced motion. */
 .max-schedule__cell--current {
   position: relative;
   box-shadow:
-    0 0 10px color-mix(in srgb, var(--warning) 28%, transparent),
-    0 0 22px color-mix(in srgb, var(--accent-themed) 18%, transparent);
+    0 0 10px color-mix(in srgb, var(--warning) 24%, transparent),
+    0 0 20px color-mix(in srgb, var(--accent-themed) 16%, transparent);
 }
 
-/* Гирлянда по периметру: цветные лампочки в рамке толщиной 3px.
-   Без поддержки mask-composite остаётся свечение выше. */
+/* Без поддержки mask-composite остаётся только свечение выше. */
 @supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
-  .max-schedule__cell--current::after {
+  /* Провод: тонкая рамка по периметру ячейки. */
+  .max-schedule__cell--current::before {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    padding: 3px;
+    padding: 1.5px;
     pointer-events: none;
-    background: repeating-conic-gradient(
-      from 0deg,
-      var(--warning) 0deg 24deg,
-      var(--success) 24deg 48deg,
-      var(--accent-themed) 48deg 72deg
-    );
+    background: color-mix(in srgb, var(--success) 65%, var(--color-border));
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
@@ -1092,25 +1087,54 @@
       linear-gradient(#000 0 0);
     mask-composite: exclude;
   }
+
+  /* Лампочки на проводе: точки через каждые 24px по всем сторонам,
+     на смежных сторонах узор смещён на полшага. */
+  .max-schedule__cell--current::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image:
+      radial-gradient(circle, var(--warning) 0 3px, transparent 3.5px),
+      radial-gradient(circle, var(--warning) 0 3px, transparent 3.5px),
+      radial-gradient(circle, var(--warning) 0 3px, transparent 3.5px),
+      radial-gradient(circle, var(--warning) 0 3px, transparent 3.5px);
+    background-size:
+      24px 7px,
+      24px 7px,
+      7px 24px,
+      7px 24px;
+    background-position:
+      0 0,
+      12px 100%,
+      0 12px,
+      100% 0;
+    background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .max-schedule__pair--current {
     animation: max-ornament-glow 2.4s ease-in-out infinite;
   }
-}
 
-@supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
-  @media (prefers-reduced-motion: no-preference) {
+  /* Провод и лампочки переливаются: оттенок медленно идёт по кругу. */
+  @supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+    .max-schedule__cell--current::before {
+      animation: max-garland-hue 9s linear infinite;
+    }
+
     .max-schedule__cell--current::after {
-      animation: max-garland-twinkle 2.8s ease-in-out infinite;
+      animation: max-garland-hue 6s linear infinite;
     }
   }
 }
 
-@keyframes max-garland-twinkle {
-  50% {
-    opacity: 0.55;
+@keyframes max-garland-hue {
+  to {
+    filter: hue-rotate(360deg);
   }
 }
 
