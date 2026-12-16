@@ -313,7 +313,7 @@ export default function DayFeed({
                 }
                 before={
                   <div
-                    className={`max-schedule__pair${isCurrent ? " max-schedule__pair--current" : ""}`}
+                    className={`max-schedule__pair max-schedule__pair--v${(entry.numberPair - 1) % 3}${isCurrent ? " max-schedule__pair--current" : ""}`}
                     style={{ borderColor: lessonTypeColor(entry.lessonType) }}
                   >
                     <Typography.Label>{entry.numberPair}</Typography.Label>

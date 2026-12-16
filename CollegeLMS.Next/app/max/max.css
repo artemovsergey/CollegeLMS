@@ -1164,15 +1164,16 @@
     0 1px 3px color-mix(in srgb, var(--fg) 22%, transparent);
 }
 
-/* Разноцветные шары: стекло чередуется по строкам расписания. Текст берём
-   --background: он белый в светлой теме и тёмный в тёмной, т.е. контрастный
-   и к насыщенному зелёному, и к синему стеклу. */
-.max-app--newyear .max-schedule__cell:nth-child(3n + 2) .max-schedule__pair {
+/* Разноцветные шары: цвет стекла зависит от номера пары (1 — красный,
+   2 — зелёный, 3 — синий, дальше по кругу). Текст берём --background: он
+   белый в светлой теме и тёмный в тёмной, т.е. контрастный и к насыщенному
+   зелёному, и к синему стеклу. */
+.max-app--newyear .max-schedule__pair--v1 {
   --bauble-base: var(--success);
   color: var(--background);
 }
 
-.max-app--newyear .max-schedule__cell:nth-child(3n) .max-schedule__pair {
+.max-app--newyear .max-schedule__pair--v2 {
   --bauble-base: var(--accent-themed);
   color: var(--background);
 }
