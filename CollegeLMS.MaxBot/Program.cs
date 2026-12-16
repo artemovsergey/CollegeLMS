@@ -66,6 +66,9 @@ builder.Services.AddHostedService(sp => sp.GetRequiredService<ScheduleNotifier>(
 builder.Services.AddSingleton<PracticeNotifier>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<PracticeNotifier>());
 
+builder.Services.AddSingleton<NewYearGreeter>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<NewYearGreeter>());
+
 builder.Services.AddScoped<ChangeNotifier>();
 builder.Services.AddScoped<CorrectionImageSender>();
 builder.Services.AddScoped<TeacherGreetingSender>();
@@ -135,6 +138,13 @@ using (var scope = app.Services.CreateScope())
 
         CREATE UNIQUE INDEX IF NOT EXISTS ix_practice_notifications_practice_event
             ON practice_notifications (practice_id, event);
+
+        CREATE TABLE IF NOT EXISTS new_year_greetings (
+            max_chat_id BIGINT NOT NULL,
+            year INTEGER NOT NULL,
+            sent_at TIMESTAMPTZ NOT NULL,
+            PRIMARY KEY (max_chat_id, year)
+        );
         """
     );
 }

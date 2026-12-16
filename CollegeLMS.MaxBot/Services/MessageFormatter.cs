@@ -493,6 +493,13 @@ public static class MessageFormatter
         return sb.ToString().TrimEnd();
     }
 
+    /// <summary>Поздравление с Новым годом для рассылки 31 декабря вечером.</summary>
+    public static string FormatNewYearGreeting() =>
+        "🎄 **С наступающим Новым годом!**\n\n"
+        + "Пусть в новом году пары будут короткими, перемены — только к лучшему, "
+        + "а сессия — доброй. Спасибо, что были с нами весь год!\n\n"
+        + "🎅 ❄️";
+
     /// <summary>Карточка одной позиции изменения — как карточка в веб-приложении.</summary>
     private static string FormatRevisionCard(ScheduleRevision r)
     {

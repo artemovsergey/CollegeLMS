@@ -29,4 +29,10 @@ public class MaxBotOptions
 
     /// <summary>Новогоднее оформление сообщений. Включено по умолчанию.</summary>
     public bool NewYearTheme { get; set; } = true;
+
+    /// <summary>Час рассылки новогоднего поздравления 31 декабря (местное время бота).</summary>
+    public int NewYearGreetingHour { get; set; } = 20;
+
+    /// <summary>Минуты рассылки новогоднего поздравления 31 декабря.</summary>
+    public int NewYearGreetingMinute { get; set; }
 }

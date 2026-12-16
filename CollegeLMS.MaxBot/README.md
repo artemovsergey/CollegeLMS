@@ -281,13 +281,16 @@ docker compose --profile max-bot up --build -d
 | `MAX_BOT_WEBHOOK_SECRET` | Секрет вебхука (5–256 символов `[A-Za-z0-9_-]`); в деплое обязателен |
 | `MAX_BOT_DB_NAME` | Имя БД (по умолчанию `collegelms_maxbot`) |
 | `DB_USER` / `DB_PASSWORD` | Учётка PostgreSQL |
-| `NEW_YEAR_THEME` | Новогоднее оформление сообщений бота (по умолчанию `true`; `false` выключает украшения) |
+| `NEW_YEAR_THEME` | Новогоднее оформление сообщений бота и поздравление 31 декабря (по умолчанию `true`; `false` выключает украшения) |
+| `MaxBot__NewYearGreetingHour` / `MaxBot__NewYearGreetingMinute` | Час и минуты рассылки новогоднего поздравления 31 декабря (по умолчанию 20:00 по часовому поясу бота) |
 
 ### БД
 
 Настройки пользователей хранятся в **отдельной** базе `collegelms_maxbot`
 (таблица `user_settings`). Схема создаётся автоматически при первом старте
-(`EnsureCreated`), основная БД `collegelms` не затрагивается.
+(`EnsureCreated`), основная БД `collegelms` не затрагивается. Таблица
+`new_year_greetings` (отметки об отправке новогоднего поздравления)
+создаётся при старте идемпотентным SQL.
 
 ### Часовой пояс
 
