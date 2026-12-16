@@ -29,7 +29,6 @@ export default function MaxShell({ children }: { children: ReactNode }) {
       {NEW_YEAR_THEME ? <NewYearDecor /> : null}
       <div className="max-app__content pb-20">{children}</div>
       <nav className="max-app__tabbar" aria-label="Разделы">
-        {NEW_YEAR_THEME ? <span className="max-app__garland" aria-hidden="true" /> : null}
         {tabs.map((tab) => (
           <Link
             key={tab.href}

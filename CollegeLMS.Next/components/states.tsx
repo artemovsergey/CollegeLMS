@@ -3,6 +3,7 @@
 import { cn } from "@/lib/utils"
 import { AlertCircle, Inbox, RefreshCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { NEW_YEAR_THEME } from "@/lib/holiday-theme"
 
 /**
  * Состояния страницы. Один набор на продукт.
@@ -21,6 +22,7 @@ import { Button } from "@/components/ui/button"
  */
 
 const spinnerSize = { sm: "size-4 border-2", md: "size-8 border-4", lg: "size-12 border-4" }
+const flakeSize = { sm: "size-4", md: "size-8", lg: "size-12" }
 
 interface LoadingSpinnerProps {
   size?: keyof typeof spinnerSize
@@ -29,6 +31,32 @@ interface LoadingSpinnerProps {
   className?: string
   /** Отступ по вертикали: центрировать блок на всю доступную высоту. */
   fill?: boolean
+}
+
+/** Снежинка вместо кольца: медленно вращается и уважает reduced motion. */
+function SnowflakeSpinner({ size }: { size: keyof typeof flakeSize }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      className={cn(
+        "text-primary motion-safe:animate-[spin_6s_linear_infinite]",
+        flakeSize[size],
+      )}
+    >
+      {[0, 60, 120].map((angle) => (
+        <g key={angle} transform={`rotate(${angle} 12 12)`}>
+          <line x1="12" y1="2" x2="12" y2="22" />
+          <path d="M12 5l-2-2M12 5l2-2M12 19l-2 2M12 19l2 2" />
+          <path d="M12 9l-1.5-1.5M12 9l1.5-1.5M12 15l-1.5 1.5M12 15l1.5 1.5" />
+        </g>
+      ))}
+    </svg>
+  )
 }
 
 export function LoadingSpinner({
@@ -47,12 +75,16 @@ export function LoadingSpinner({
         className,
       )}
     >
-      <span
-        className={cn(
-          "animate-spin rounded-full border-muted border-t-primary",
-          spinnerSize[size],
-        )}
-      />
+      {NEW_YEAR_THEME ? (
+        <SnowflakeSpinner size={size} />
+      ) : (
+        <span
+          className={cn(
+            "animate-spin rounded-full border-muted border-t-primary",
+            spinnerSize[size],
+          )}
+        />
+      )}
       {label && <span className="sr-only">{label}</span>}
     </div>
   )
