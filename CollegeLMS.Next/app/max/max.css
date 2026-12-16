@@ -1167,10 +1167,10 @@
 .max-app--newyear .max-schedule__pair::before {
   content: "";
   position: absolute;
-  top: 0;
+  top: -2px;
   left: 50%;
   width: 5px;
-  height: 6px;
+  height: 5px;
   transform: translateX(-50%);
   border: 1px solid color-mix(in srgb, var(--warning) 55%, var(--card));
   border-bottom-color: color-mix(in srgb, var(--warning) 30%, var(--fg));
@@ -1182,10 +1182,10 @@
 .max-app--newyear .max-schedule__pair::after {
   content: "";
   position: absolute;
-  top: 4px;
+  top: 2px;
   left: 50%;
   width: 12px;
-  height: 6px;
+  height: 5px;
   transform: translateX(-50%);
   clip-path: polygon(18% 0, 82% 0, 94% 45%, 100% 100%, 0 100%, 6% 45%);
   background: linear-gradient(
