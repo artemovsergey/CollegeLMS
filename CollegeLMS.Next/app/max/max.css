@@ -990,3 +990,99 @@
   flex-direction: column;
   gap: 6px;
 }
+
+/* Новогоднее оформление: снегопад и гирлянда.
+   Флаг NEXT_PUBLIC_NEW_YEAR_THEME (lib/holiday-theme.ts), по умолчанию включён.
+   Анимация объявляется только внутри prefers-reduced-motion: no-preference:
+   при reduced motion снежинки остаются в статичном невидимом состоянии. */
+.max-newyear {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.max-newyear__flake {
+  position: absolute;
+  top: -24px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.max-newyear__flake:nth-child(1) { left: 4%; }
+.max-newyear__flake:nth-child(2) { left: 14%; }
+.max-newyear__flake:nth-child(3) { left: 26%; }
+.max-newyear__flake:nth-child(4) { left: 38%; }
+.max-newyear__flake:nth-child(5) { left: 50%; }
+.max-newyear__flake:nth-child(6) { left: 61%; }
+.max-newyear__flake:nth-child(7) { left: 72%; }
+.max-newyear__flake:nth-child(8) { left: 82%; }
+.max-newyear__flake:nth-child(9) { left: 91%; }
+.max-newyear__flake:nth-child(10) { left: 97%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .max-newyear__flake {
+    animation: max-newyear-fall 24s linear infinite;
+  }
+
+  .max-newyear__flake:nth-child(1) { animation-delay: -2s; animation-duration: 19s; font-size: 10px; }
+  .max-newyear__flake:nth-child(2) { animation-delay: -11s; animation-duration: 27s; }
+  .max-newyear__flake:nth-child(3) { animation-delay: -5s; animation-duration: 22s; font-size: 16px; }
+  .max-newyear__flake:nth-child(4) { animation-delay: -17s; animation-duration: 31s; }
+  .max-newyear__flake:nth-child(5) { animation-delay: -8s; animation-duration: 25s; font-size: 10px; }
+  .max-newyear__flake:nth-child(6) { animation-delay: -21s; animation-duration: 29s; }
+  .max-newyear__flake:nth-child(7) { animation-delay: -3s; animation-duration: 21s; font-size: 15px; }
+  .max-newyear__flake:nth-child(8) { animation-delay: -13s; animation-duration: 26s; }
+  .max-newyear__flake:nth-child(9) { animation-delay: -7s; animation-duration: 23s; font-size: 11px; }
+  .max-newyear__flake:nth-child(10) { animation-delay: -19s; animation-duration: 30s; }
+
+  .max-app__garland {
+    animation: max-newyear-twinkle 4s ease-in-out infinite;
+  }
+}
+
+@keyframes max-newyear-fall {
+  0% {
+    transform: translate3d(0, -24px, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.6;
+  }
+  90% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate3d(10px, 105vh, 0);
+    opacity: 0;
+  }
+}
+
+/* Гирлянда над таб-баром: лампочки чередуют статусные токены. */
+.max-app__garland {
+  position: absolute;
+  inset-inline: 10px;
+  top: -5px;
+  height: 6px;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 4px 3px, var(--warning) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 12px 3px, var(--success) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 20px 3px, var(--accent) 0 2px, transparent 2.5px);
+  background-size: 24px 6px;
+  background-repeat: repeat-x;
+}
+
+@keyframes max-newyear-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}

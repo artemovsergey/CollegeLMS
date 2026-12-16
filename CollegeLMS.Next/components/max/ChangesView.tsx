@@ -7,6 +7,7 @@ import { getHistory } from "@/api/correction"
 import type { ScheduleHistoryItem } from "@/types/correction"
 import { useMaxContext } from "@/lib/max-context"
 import { parseMaxDeepLink } from "@/lib/max-deeplink"
+import { NEW_YEAR_THEME } from "@/lib/holiday-theme"
 import { fetchScheduleMeta, searchSchedule } from "@/api/schedule"
 import type { ScheduleSearchResponse } from "@/api/schedule"
 import ChangeCard from "@/components/max/ChangeCard"
@@ -150,6 +151,7 @@ export default function ChangesView() {
         <header className="max-app__page-title">
           <div>
             <Typography.Body className="max-app__muted">
+              {NEW_YEAR_THEME ? "🎄 " : ""}
               {scopeLabel ?? "Лента изменений"}
             </Typography.Body>
           </div>

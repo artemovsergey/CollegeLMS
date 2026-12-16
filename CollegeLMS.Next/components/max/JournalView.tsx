@@ -20,6 +20,7 @@ import {
 import { fetchJournal } from "@/api/schedule"
 import type { JournalResponse, JournalSubjectGroup } from "@/api/schedule"
 import { useMaxContext } from "@/lib/max-context"
+import { NEW_YEAR_THEME } from "@/lib/holiday-theme"
 import {
   duplicateJournalSubjects,
   formatPairs,
@@ -225,6 +226,7 @@ export default function JournalView() {
       <main className="max-app__page">
         <header className="max-app__page-title">
           <Typography.Body className="max-app__muted">
+            {NEW_YEAR_THEME ? "🎄 " : ""}
             {journal?.teacherName ?? "Преподаватель"} · всего пар:{" "}
             {journal?.totalPairCount ?? 0}
           </Typography.Body>

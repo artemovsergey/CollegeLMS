@@ -21,6 +21,7 @@ import type { ScheduleMeta } from "@/api/schedule"
 import type { ScheduleDayView, ScheduleWeekView } from "@/types/schedule"
 import { DAYS } from "@/types/schedule"
 import { useMaxContext, type ViewContext } from "@/lib/max-context"
+import { NEW_YEAR_THEME } from "@/lib/holiday-theme"
 import { parseMaxDeepLink } from "@/lib/max-deeplink"
 import { formatDay, pluralPairs } from "@/lib/max-lesson"
 import DayFeed from "@/components/max/DayFeed"
@@ -313,6 +314,7 @@ export default function ScheduleView() {
           <div className="max-schedule__context">
             {contextName ? (
               <Typography.Body className="max-app__muted">
+                {NEW_YEAR_THEME ? "🎄 " : ""}
                 {contextName}
               </Typography.Body>
             ) : null}
