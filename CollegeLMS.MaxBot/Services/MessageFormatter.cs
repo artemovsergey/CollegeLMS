@@ -25,14 +25,16 @@ public static class MessageFormatter
     public static string FormatDaySchedule(
         List<ScheduleResponse> entries,
         int dayOfWeek,
-        string entityName
+        string entityName,
+        bool newYear = false
     )
     {
+        var title = HolidayTheme.Prefix($"📋 *{DayNames[dayOfWeek]}*", newYear);
         if (entries.Count == 0)
-            return $"📋 *{DayNames[dayOfWeek]}*\n\nРасписания нет — выходной!";
+            return $"{title}\n\nРасписания нет — выходной!";
 
         var sb = new System.Text.StringBuilder();
-        sb.AppendLine($"📋 *{DayNames[dayOfWeek]}* — {entityName}");
+        sb.AppendLine($"{title} — {entityName}");
         sb.AppendLine();
 
         foreach (var e in entries.OrderBy(x => x.NumberPair))
@@ -76,17 +78,24 @@ public static class MessageFormatter
     }
 
     /// <summary>Уведомление о начале практики (день начала периода).</summary>
-    public static string FormatPracticeStarted(PracticeDto practice) =>
-        FormatPracticeEvent(practice, "🎓", "Началась практика");
+    public static string FormatPracticeStarted(PracticeDto practice, bool newYear = false) =>
+        FormatPracticeEvent(practice, "🎓", "Началась практика", newYear);
 
     /// <summary>Уведомление об окончании практики (день окончания периода).</summary>
-    public static string FormatPracticeFinished(PracticeDto practice) =>
-        FormatPracticeEvent(practice, "🏁", "Закончилась практика");
+    public static string FormatPracticeFinished(PracticeDto practice, bool newYear = false) =>
+        FormatPracticeEvent(practice, "🏁", "Закончилась практика", newYear);
 
-    private static string FormatPracticeEvent(PracticeDto practice, string icon, string title)
+    private static string FormatPracticeEvent(
+        PracticeDto practice,
+        string icon,
+        string title,
+        bool newYear = false
+    )
     {
         var sb = new System.Text.StringBuilder();
-        sb.AppendLine($"{icon} *{title} {PracticeDisplayName(practice)}*");
+        sb.AppendLine(
+            HolidayTheme.Prefix($"{icon} *{title} {PracticeDisplayName(practice)}*", newYear)
+        );
         sb.AppendLine(
             $"{PracticeKindLabel(practice)}: {practice.GroupName} · {PracticeTeachers(practice)} (с {practice.DateFrom:dd.MM.yyyy} по {practice.DateTo:dd.MM.yyyy})"
         );
@@ -133,11 +142,13 @@ public static class MessageFormatter
     public static string FormatDaySchedule(
         ScheduleDayViewDto day,
         string entityName,
-        bool showGroup
+        bool showGroup,
+        bool newYear = false
     )
     {
         var sb = new System.Text.StringBuilder();
-        sb.AppendLine($"📋 *{FormatLongDate(day.Date)}* — {entityName}");
+        var title = HolidayTheme.Prefix($"📋 *{FormatLongDate(day.Date)}*", newYear);
+        sb.AppendLine($"{title} — {entityName}");
 
         if (day.IsSunday)
         {
@@ -211,13 +222,16 @@ public static class MessageFormatter
     public static string FormatWeekSchedule(
         ScheduleWeekViewDto week,
         string entityName,
-        bool showGroup
+        bool showGroup,
+        bool newYear = false
     )
     {
         var sb = new System.Text.StringBuilder();
-        sb.AppendLine(
-            $"📅 *Неделя {week.Week} · {FormatShortDate(week.WeekStart)}–{FormatShortDate(week.WeekStart.AddDays(6))}* — {entityName}"
+        var title = HolidayTheme.Prefix(
+            $"📅 *Неделя {week.Week} · {FormatShortDate(week.WeekStart)}–{FormatShortDate(week.WeekStart.AddDays(6))}*",
+            newYear
         );
+        sb.AppendLine($"{title} — {entityName}");
         sb.AppendLine();
 
         foreach (var day in week.Days.OrderBy(d => DayIndex(d.DayOfWeek)))
@@ -462,10 +476,13 @@ public static class MessageFormatter
     /// Сводное уведомление об изменениях: карточки, как в веб-приложении.
     /// Одно сообщение на подписчика, без ссылок.
     /// </summary>
-    public static string FormatCorrectionDigest(List<ScheduleRevision> revisions)
+    public static string FormatCorrectionDigest(
+        List<ScheduleRevision> revisions,
+        bool newYear = false
+    )
     {
         var sb = new System.Text.StringBuilder();
-        sb.AppendLine("🔔 **Изменения в расписании**");
+        sb.AppendLine(HolidayTheme.Prefix("🔔 **Изменения в расписании**", newYear));
 
         foreach (var r in revisions)
         {

@@ -215,6 +215,48 @@ public class MessageFormatterTests
     }
 
     [Fact]
+    public void FormatDaySchedule_NewYear_PrependsTreeToHeader()
+    {
+        var text = MessageFormatter.FormatDaySchedule(
+            Day(new DateTime(2026, 9, 7)),
+            "Группа 101",
+            showGroup: false,
+            newYear: true
+        );
+
+        text.Should().StartWith("🎄 📋 *Понедельник, 07.09*");
+    }
+
+    [Fact]
+    public void FormatDaySchedule_WithoutNewYear_HasNoTree()
+    {
+        var text = MessageFormatter.FormatDaySchedule(
+            Day(new DateTime(2026, 9, 7)),
+            "Группа 101",
+            showGroup: false
+        );
+
+        text.Should().StartWith("📋 *Понедельник, 07.09*");
+        text.Should().NotContain("🎄");
+    }
+
+    [Fact]
+    public void FormatCorrectionDigest_NewYear_PrependsTree()
+    {
+        var text = MessageFormatter.FormatCorrectionDigest([Revision()], newYear: true);
+
+        text.Should().StartWith("🎄 🔔");
+    }
+
+    [Fact]
+    public void FormatPracticeStarted_NewYear_PrependsTree()
+    {
+        var text = MessageFormatter.FormatPracticeStarted(Practice(), newYear: true);
+
+        text.Should().StartWith("🎄 🎓");
+    }
+
+    [Fact]
     public void FormatDaySchedule_NonWorking_ShowsTitle()
     {
         var text = MessageFormatter.FormatDaySchedule(
