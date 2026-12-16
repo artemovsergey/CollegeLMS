@@ -13,7 +13,7 @@ public static class MiniAppButtons
         new()
         {
             Type = "open_app",
-            Text = "📱 Открыть расписание",
+            Text = options.NewYearTheme ? $"📱 Открыть расписание {HolidayTheme.Snowflake}" : "📱 Открыть расписание",
             WebApp = options.BotPublicName,
             Payload = MiniAppUrlBuilder.BuildStartPayload("today", null, groupId, teacherId),
         };

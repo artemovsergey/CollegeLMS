@@ -4,7 +4,11 @@ namespace CollegeLMS.MaxBot.Tests;
 
 public class BotScreensTests
 {
-    private static readonly MaxBotOptions Options = new() { BotPublicName = "teacher_scc_bot" };
+    private static readonly MaxBotOptions Options = new()
+    {
+        BotPublicName = "teacher_scc_bot",
+        NewYearTheme = false,
+    };
 
     [Fact]
     public void MainMenuWithSelection_ForStudent_RendersGroupName()
@@ -43,6 +47,24 @@ public class BotScreensTests
 
         text.Should().Be("🏠 *Главное меню*\n\nПреподаватель: Иванов И. И.");
         buttons[0][0].Payload.Should().Be($"today-t-{teacherId}");
+    }
+
+    [Fact]
+    public void MainMenuWithSelection_NewYearTheme_DecoratesTitleAndButton()
+    {
+        var themed = new MaxBotOptions { BotPublicName = "teacher_scc_bot", NewYearTheme = true };
+
+        var (text, buttons) = BotScreens.MainMenuWithSelection(
+            "student",
+            Guid.NewGuid(),
+            null,
+            "ИС-21",
+            null,
+            themed
+        );
+
+        text.Should().StartWith("🎄 *Главное меню ❄️*");
+        buttons[0][0].Text.Should().Contain("❄️");
     }
 
     [Fact]

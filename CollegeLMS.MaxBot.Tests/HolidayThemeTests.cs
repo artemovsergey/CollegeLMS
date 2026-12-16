@@ -29,6 +29,18 @@ public class HolidayThemeTests
     }
 
     [Fact]
+    public void Suffix_Enabled_AppendsSnowflake()
+    {
+        HolidayTheme.Suffix("Настройки", enabled: true).Should().Be("Настройки ❄️");
+    }
+
+    [Fact]
+    public void Suffix_Disabled_ReturnsOriginal()
+    {
+        HolidayTheme.Suffix("Настройки", enabled: false).Should().Be("Настройки");
+    }
+
+    [Fact]
     public void Prefix_Enabled_PrependsTree()
     {
         HolidayTheme.Prefix("📋 Понедельник", enabled: true).Should().Be("🎄 📋 Понедельник");

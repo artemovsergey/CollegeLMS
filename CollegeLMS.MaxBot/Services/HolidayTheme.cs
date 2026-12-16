@@ -15,6 +15,10 @@ public static class HolidayTheme
     public static string Title(string title, bool enabled) =>
         enabled ? $"{Tree} {title} {Snowflake}" : title;
 
+    /// <summary>Снежинка после заголовка экрана: «Настройки ❄️».</summary>
+    public static string Suffix(string title, bool enabled) =>
+        enabled ? $"{title} {Snowflake}" : title;
+
     /// <summary>Поздравление для приветствия и меню; пусто, когда тема выключена.</summary>
     public static string Greeting(bool enabled) =>
         enabled ? $"{Santa} С наступающим Новым годом!" : "";
