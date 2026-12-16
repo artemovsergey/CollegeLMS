@@ -1163,25 +1163,36 @@
     0 1px 3px color-mix(in srgb, var(--fg) 22%, transparent);
 }
 
-/* Шапочка-подвес: латунная, с бликом по центру. */
+/* Подвес игрушки: колечко сверху, как у настоящего шара. */
 .max-app--newyear .max-schedule__pair::before {
   content: "";
   position: absolute;
   top: 0;
   left: 50%;
+  width: 6px;
+  height: 7px;
+  transform: translateX(-50%);
+  border: 1.5px solid color-mix(in srgb, var(--warning) 60%, var(--card));
+  border-radius: 50%;
+  box-shadow: 0 0 2px color-mix(in srgb, var(--warning) 40%, transparent);
+}
+
+/* Шапочка-подвес: латунная трапеция с металлическим переливом. */
+.max-app--newyear .max-schedule__pair::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 50%;
   width: 12px;
-  height: 5px;
-  translate: -50% 0;
-  border-radius: 2px 2px 1px 1px;
+  height: 7px;
+  transform: translateX(-50%);
+  clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%);
   background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--warning) 40%, var(--card)) 0 18%,
-    color-mix(in srgb, var(--warning) 85%, var(--card)) 45% 55%,
-    color-mix(in srgb, var(--warning) 40%, var(--card)) 82% 100%
+    180deg,
+    color-mix(in srgb, var(--warning) 50%, var(--card)) 0 30%,
+    color-mix(in srgb, var(--warning) 85%, var(--card)) 30% 55%,
+    color-mix(in srgb, var(--warning) 45%, var(--fg)) 100%
   );
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--card) 75%, transparent),
-    0 1px 2px color-mix(in srgb, var(--fg) 30%, transparent);
 }
 
 .max-app--newyear .max-schedule__pair--current {
