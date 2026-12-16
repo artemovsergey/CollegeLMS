@@ -1172,10 +1172,10 @@
   width: 5px;
   height: 6px;
   transform: translateX(-50%);
-  border: 1.5px solid color-mix(in srgb, var(--warning) 65%, var(--card));
-  border-bottom-color: color-mix(in srgb, var(--warning) 45%, var(--fg));
+  border: 1px solid color-mix(in srgb, var(--warning) 55%, var(--card));
+  border-bottom-color: color-mix(in srgb, var(--warning) 30%, var(--fg));
   border-radius: 50%;
-  box-shadow: 0 0 2px color-mix(in srgb, var(--warning) 45%, transparent);
+  box-shadow: 0 0 2px color-mix(in srgb, var(--warning) 35%, transparent);
 }
 
 /* Шапочка-подвес: латунная юбка с переливом, бликом и тенью на шаре. */
@@ -1184,16 +1184,17 @@
   position: absolute;
   top: 4px;
   left: 50%;
-  width: 11px;
+  width: 12px;
   height: 6px;
   transform: translateX(-50%);
   clip-path: polygon(18% 0, 82% 0, 94% 45%, 100% 100%, 0 100%, 6% 45%);
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--warning) 45%, var(--card)) 0 25%,
-    color-mix(in srgb, var(--warning) 90%, var(--card)) 25% 50%,
-    color-mix(in srgb, var(--warning) 55%, var(--card)) 50% 78%,
-    color-mix(in srgb, var(--warning) 40%, var(--fg)) 100%
+    color-mix(in srgb, var(--warning) 25%, var(--card)) 0 20%,
+    color-mix(in srgb, var(--warning) 70%, var(--card)) 20% 45%,
+    color-mix(in srgb, var(--warning) 95%, var(--card)) 45% 60%,
+    color-mix(in srgb, var(--warning) 55%, var(--card)) 60% 82%,
+    color-mix(in srgb, var(--warning) 45%, var(--fg)) 82% 100%
   );
   filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--fg) 30%, transparent));
 }
