@@ -281,6 +281,7 @@ docker compose --profile max-bot up --build -d
 | `MAX_BOT_WEBHOOK_SECRET` | Секрет вебхука (5–256 символов `[A-Za-z0-9_-]`); в деплое обязателен |
 | `MAX_BOT_DB_NAME` | Имя БД (по умолчанию `collegelms_maxbot`) |
 | `DB_USER` / `DB_PASSWORD` | Учётка PostgreSQL |
+| `NEW_YEAR_THEME` | Новогоднее оформление сообщений бота (по умолчанию `true`; `false` выключает украшения) |
 
 ### БД
 
