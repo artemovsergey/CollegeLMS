@@ -8,6 +8,7 @@ import type { ScheduleHistoryItem } from "@/types/correction"
 import { useMaxContext } from "@/lib/max-context"
 import { parseMaxDeepLink } from "@/lib/max-deeplink"
 import { NEW_YEAR_THEME } from "@/lib/holiday-theme"
+import { SnowflakeSpinner } from "@/components/SnowflakeSpinner"
 import { fetchScheduleMeta, searchSchedule } from "@/api/schedule"
 import type { ScheduleSearchResponse } from "@/api/schedule"
 import ChangeCard from "@/components/max/ChangeCard"
@@ -279,7 +280,7 @@ export default function ChangesView() {
 
         {loading ? (
           <div className="max-app__state">
-            <Spinner size={24} />
+            {NEW_YEAR_THEME ? <SnowflakeSpinner className="size-6" /> : <Spinner size={24} />}
           </div>
         ) : error ? (
           <ScheduleError message={error} onRetry={() => void load(1, true)} />

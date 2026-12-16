@@ -22,6 +22,7 @@ import type { ScheduleDayView, ScheduleWeekView } from "@/types/schedule"
 import { DAYS } from "@/types/schedule"
 import { useMaxContext, type ViewContext } from "@/lib/max-context"
 import { NEW_YEAR_THEME } from "@/lib/holiday-theme"
+import { SnowflakeSpinner } from "@/components/SnowflakeSpinner"
 import { parseMaxDeepLink } from "@/lib/max-deeplink"
 import { formatDay, pluralPairs } from "@/lib/max-lesson"
 import DayFeed from "@/components/max/DayFeed"
@@ -425,7 +426,7 @@ export default function ScheduleView() {
 
         {contextLoading ? (
           <div className="max-app__state">
-            <Spinner size={24} />
+            {NEW_YEAR_THEME ? <SnowflakeSpinner className="size-6" /> : <Spinner size={24} />}
           </div>
         ) : isOutsideSemester ? (
           <div className="max-app__state">
@@ -439,7 +440,7 @@ export default function ScheduleView() {
           </div>
         ) : loading ? (
           <div className="max-app__state">
-            <Spinner size={24} />
+            {NEW_YEAR_THEME ? <SnowflakeSpinner className="size-6" /> : <Spinner size={24} />}
             <Typography.Body>Загрузка…</Typography.Body>
           </div>
         ) : error ? (

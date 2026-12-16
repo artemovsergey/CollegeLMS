@@ -1058,40 +1058,30 @@
   }
 }
 
-/* Текущая пара: обрамление оставлено и превращено в переливающуюся гирлянду,
-   поверх праздничная подсветка. Движение включается только без reduced motion. */
+/* Текущая пара: обрамление превращено в крупную переливающуюся гирлянду.
+   Движение включается только без reduced motion. */
 .max-schedule__cell--current {
   position: relative;
-  box-shadow: 0 0 16px color-mix(in srgb, var(--warning) 20%, transparent);
+  box-shadow:
+    0 0 10px color-mix(in srgb, var(--warning) 28%, transparent),
+    0 0 22px color-mix(in srgb, var(--accent-themed) 18%, transparent);
 }
 
-.max-schedule__cell--current::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 12% 20%, color-mix(in srgb, var(--warning) 22%, transparent), transparent 50%),
-    radial-gradient(circle at 88% 25%, color-mix(in srgb, var(--success) 18%, transparent), transparent 55%),
-    radial-gradient(circle at 50% 100%, color-mix(in srgb, var(--accent-themed) 20%, transparent), transparent 60%);
-}
-
-/* Гирлянда по периметру: лампочки в рамке толщиной 1.5px.
-   Без поддержки mask-composite остаётся свечение и подсветка выше. */
+/* Гирлянда по периметру: цветные лампочки в рамке толщиной 3px.
+   Без поддержки mask-composite остаётся свечение выше. */
 @supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
   .max-schedule__cell--current::after {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    padding: 1.5px;
+    padding: 3px;
     pointer-events: none;
-    background: repeating-linear-gradient(
-      90deg,
-      var(--warning) 0 8px,
-      var(--success) 8px 16px,
-      var(--accent-themed) 16px 24px
+    background: repeating-conic-gradient(
+      from 0deg,
+      var(--warning) 0deg 24deg,
+      var(--success) 24deg 48deg,
+      var(--accent-themed) 48deg 72deg
     );
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
@@ -1104,58 +1094,28 @@
   }
 }
 
-/* Ёлочные игрушки: активные переключатели блестят как стеклянные шары. */
-.max-app__chip--on,
-.max-schedule__view-tab--active {
-  border-color: color-mix(in srgb, var(--warning) 45%, var(--color-border));
-  background:
-    radial-gradient(circle at 30% 22%, color-mix(in srgb, var(--warning) 20%, transparent), transparent 45%),
-    radial-gradient(circle at 78% 82%, color-mix(in srgb, var(--accent-themed) 16%, transparent), transparent 52%),
-    var(--color-tint-primary);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--warning) 18%, transparent),
-    0 2px 10px color-mix(in srgb, var(--accent-themed) 18%, transparent);
-}
-
-.max-app__tab--active svg {
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--warning) 60%, transparent));
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .max-schedule__pair--current {
     animation: max-ornament-glow 2.4s ease-in-out infinite;
-  }
-
-  .max-app__chip--on,
-  .max-schedule__view-tab--active {
-    animation: max-ornament-shimmer 3.2s ease-in-out infinite;
   }
 }
 
 @supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
   @media (prefers-reduced-motion: no-preference) {
     .max-schedule__cell--current::after {
-      animation: max-garland-shift 3s linear infinite;
+      animation: max-garland-twinkle 2.8s ease-in-out infinite;
     }
   }
 }
 
-@keyframes max-garland-shift {
-  to {
-    background-position: 24px 0;
+@keyframes max-garland-twinkle {
+  50% {
+    opacity: 0.55;
   }
 }
 
 @keyframes max-ornament-glow {
   50% {
     box-shadow: 0 0 14px color-mix(in srgb, var(--accent-themed) 55%, transparent);
-  }
-}
-
-@keyframes max-ornament-shimmer {
-  50% {
-    box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--warning) 35%, transparent),
-      0 2px 14px color-mix(in srgb, var(--accent-themed) 30%, transparent);
   }
 }

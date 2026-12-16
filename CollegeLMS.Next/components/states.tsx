@@ -3,6 +3,7 @@
 import { cn } from "@/lib/utils"
 import { AlertCircle, Inbox, RefreshCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { SnowflakeSpinner } from "@/components/SnowflakeSpinner"
 import { NEW_YEAR_THEME } from "@/lib/holiday-theme"
 
 /**
@@ -33,32 +34,6 @@ interface LoadingSpinnerProps {
   fill?: boolean
 }
 
-/** Снежинка вместо кольца: медленно вращается и уважает reduced motion. */
-function SnowflakeSpinner({ size }: { size: keyof typeof flakeSize }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      className={cn(
-        "text-primary motion-safe:animate-[spin_6s_linear_infinite]",
-        flakeSize[size],
-      )}
-    >
-      {[0, 60, 120].map((angle) => (
-        <g key={angle} transform={`rotate(${angle} 12 12)`}>
-          <line x1="12" y1="2" x2="12" y2="22" />
-          <path d="M12 5l-2-2M12 5l2-2M12 19l-2 2M12 19l2 2" />
-          <path d="M12 9l-1.5-1.5M12 9l1.5-1.5M12 15l-1.5 1.5M12 15l1.5 1.5" />
-        </g>
-      ))}
-    </svg>
-  )
-}
-
 export function LoadingSpinner({
   size = "md",
   label,
@@ -76,7 +51,7 @@ export function LoadingSpinner({
       )}
     >
       {NEW_YEAR_THEME ? (
-        <SnowflakeSpinner size={size} />
+        <SnowflakeSpinner className={flakeSize[size]} />
       ) : (
         <span
           className={cn(

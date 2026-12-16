@@ -21,6 +21,9 @@ RUN --mount=type=cache,id=npm,sharing=locked,target=/root/.npm \
 FROM base AS builder
 ARG NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+# Новогодняя тема: false выключает украшения (по умолчанию включена).
+ARG NEXT_PUBLIC_NEW_YEAR_THEME
+ENV NEXT_PUBLIC_NEW_YEAR_THEME=$NEXT_PUBLIC_NEW_YEAR_THEME
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
