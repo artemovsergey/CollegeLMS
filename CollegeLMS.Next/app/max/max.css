@@ -1061,19 +1061,45 @@
 /* Новогодняя тема (класс max-app--newyear): гирлянда на текущей паре,
    номера пар-шары. Выключается вместе с темой. */
 
+/* Независимое переливание лампочек: каждая группа красится своим ключом,
+   а ключи анимируются с разными периодами и фазами. Регистрация через
+   @property делает числа анимируемыми и плавными. */
+@property --lamp-1 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --lamp-2 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --lamp-3 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --lamp-w {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
 /* Текущая пара: по периметру ячейки висит гирлянда из провисающего провода
-   и лампочек. Движение включается только без reduced motion. */
+   и лампочек трёх групп. Движение включается только без reduced motion. */
 .max-app--newyear .max-schedule__cell--current {
   position: relative;
-  --garland-wire: color-mix(in srgb, var(--success) 60%, var(--color-border));
   box-shadow:
     0 0 10px color-mix(in srgb, var(--warning) 24%, transparent),
     0 0 20px color-mix(in srgb, var(--accent-themed) 16%, transparent);
 }
 
-/* Провод провисает дугами между точками крепления, на каждом провисе лампочка.
-   Здесь же группа A (тёплые лампочки); группа B (холодные) живёт в ::after,
-   поэтому группы мерцают и переливаются в разных фазах. */
+/* Провод провисает дугами между точками крепления, на провисах висят лампочки.
+   Три группы лампочек имеют разные базовые цвета (--lamp-1/2/3), провод
+   переливается отдельным ключом --lamp-w: группы не меняют цвет одновременно. */
 .max-app--newyear .max-schedule__cell--current::before {
   content: "";
   position: absolute;
@@ -1081,83 +1107,43 @@
   border-radius: inherit;
   pointer-events: none;
   background-image:
-    radial-gradient(
-      ellipse 14px 8px at 14px 0,
-      transparent 0 88%,
-      var(--garland-wire) 90% 98%,
-      transparent 100%
-    ),
-    radial-gradient(
-      ellipse 14px 8px at 14px 100%,
-      transparent 0 88%,
-      var(--garland-wire) 90% 98%,
-      transparent 100%
-    ),
-    radial-gradient(
-      ellipse 8px 14px at 0 14px,
-      transparent 0 88%,
-      var(--garland-wire) 90% 98%,
-      transparent 100%
-    ),
-    radial-gradient(
-      ellipse 8px 14px at 100% 14px,
-      transparent 0 88%,
-      var(--garland-wire) 90% 98%,
-      transparent 100%
-    ),
-    radial-gradient(circle at 14px 8px, var(--warning) 0 2.5px, transparent 3px),
-    radial-gradient(circle at 14px 1px, var(--warning) 0 2.5px, transparent 3px),
-    radial-gradient(circle at 8px 14px, var(--warning) 0 2.5px, transparent 3px),
-    radial-gradient(circle at 1px 14px, var(--warning) 0 2.5px, transparent 3px);
+    /* провод */
+    radial-gradient(ellipse 18px 8px at 18px 0, transparent 0 88%, color-mix(in srgb, var(--success) calc(var(--lamp-w) * 100%), var(--color-border)) 90% 98%, transparent 100%),
+    radial-gradient(ellipse 18px 8px at 18px 100%, transparent 0 88%, color-mix(in srgb, var(--success) calc(var(--lamp-w) * 100%), var(--color-border)) 90% 98%, transparent 100%),
+    radial-gradient(ellipse 8px 18px at 0 18px, transparent 0 88%, color-mix(in srgb, var(--success) calc(var(--lamp-w) * 100%), var(--color-border)) 90% 98%, transparent 100%),
+    radial-gradient(ellipse 8px 18px at 100% 18px, transparent 0 88%, color-mix(in srgb, var(--success) calc(var(--lamp-w) * 100%), var(--color-border)) 90% 98%, transparent 100%),
+    /* группа 1: янтарь ↔ красный */
+    radial-gradient(circle at 18px 8px, color-mix(in srgb, var(--warning) calc(var(--lamp-1) * 100%), var(--destructive)) 0 2.5px, transparent 3px),
+    radial-gradient(circle at 18px 1px, color-mix(in srgb, var(--warning) calc(var(--lamp-1) * 100%), var(--destructive)) 0 2.5px, transparent 3px),
+    radial-gradient(circle at 8px 18px, color-mix(in srgb, var(--warning) calc(var(--lamp-1) * 100%), var(--destructive)) 0 2.5px, transparent 3px),
+    radial-gradient(circle at 1px 18px, color-mix(in srgb, var(--warning) calc(var(--lamp-1) * 100%), var(--destructive)) 0 2.5px, transparent 3px),
+    /* группа 2: зелёный ↔ янтарь */
+    radial-gradient(circle at 18px 8px, color-mix(in srgb, var(--success) calc(var(--lamp-2) * 100%), var(--warning)) 0 2.5px, transparent 3px),
+    radial-gradient(circle at 18px 1px, color-mix(in srgb, var(--success) calc(var(--lamp-2) * 100%), var(--warning)) 0 2.5px, transparent 3px),
+    radial-gradient(circle at 8px 18px, color-mix(in srgb, var(--success) calc(var(--lamp-2) * 100%), var(--warning)) 0 2.5px, transparent 3px),
+    radial-gradient(circle at 1px 18px, color-mix(in srgb, var(--success) calc(var(--lamp-2) * 100%), var(--warning)) 0 2.5px, transparent 3px),
+    /* группа 3: синий ↔ зелёный */
+    radial-gradient(circle at 18px 8px, color-mix(in srgb, var(--accent-themed) calc(var(--lamp-3) * 100%), var(--success)) 0 2.5px, transparent 3px),
+    radial-gradient(circle at 18px 1px, color-mix(in srgb, var(--accent-themed) calc(var(--lamp-3) * 100%), var(--success)) 0 2.5px, transparent 3px),
+    radial-gradient(circle at 8px 18px, color-mix(in srgb, var(--accent-themed) calc(var(--lamp-3) * 100%), var(--success)) 0 2.5px, transparent 3px),
+    radial-gradient(circle at 1px 18px, color-mix(in srgb, var(--accent-themed) calc(var(--lamp-3) * 100%), var(--success)) 0 2.5px, transparent 3px);
   background-size:
-    28px 9px,
-    28px 9px,
-    9px 28px,
-    9px 28px,
-    28px 9px,
-    28px 9px,
-    9px 28px,
-    9px 28px;
+    36px 9px, 36px 9px, 9px 36px, 9px 36px,
+    36px 9px, 36px 9px, 9px 36px, 9px 36px,
+    36px 9px, 36px 9px, 9px 36px, 9px 36px,
+    36px 9px, 36px 9px, 9px 36px, 9px 36px;
   background-position:
-    0 0,
-    0 100%,
-    0 0,
-    100% 0,
-    0 0,
-    0 100%,
-    0 0,
-    100% 0;
+    0 0, 0 100%, 0 0, 100% 0,
+    0 0, 0 100%, 0 0, 100% 0,
+    -12px 0, -12px 100%, 0 -12px, 100% -12px,
+    -24px 0, -24px 100%, 0 -24px, 100% -24px;
   background-repeat:
-    repeat-x,
-    repeat-x,
-    repeat-y,
-    repeat-y,
-    repeat-x,
-    repeat-x,
-    repeat-y,
-    repeat-y;
+    repeat-x, repeat-x, repeat-y, repeat-y,
+    repeat-x, repeat-x, repeat-y, repeat-y,
+    repeat-x, repeat-x, repeat-y, repeat-y,
+    repeat-x, repeat-x, repeat-y, repeat-y;
 }
 
-/* Группа B: холодные лампочки в шахматном порядке к группе A. */
-.max-app--newyear .max-schedule__cell--current::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background-image:
-    radial-gradient(circle at 14px 8px, var(--success) 0 2.5px, transparent 3px),
-    radial-gradient(circle at 14px 1px, var(--success) 0 2.5px, transparent 3px),
-    radial-gradient(circle at 8px 14px, var(--success) 0 2.5px, transparent 3px),
-    radial-gradient(circle at 1px 14px, var(--success) 0 2.5px, transparent 3px);
-  background-size: 28px 9px, 28px 9px, 9px 28px, 9px 28px;
-  background-position:
-    -7px 0,
-    -7px 100%,
-    0 -7px,
-    100% -7px;
-  background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
-}
 
 /* Номер пары превращается в ёлочный шар: насыщенное стекло с белым бликом,
    отражённым светом, затемнённой кромкой и латунной шапочкой.
@@ -1295,34 +1281,53 @@
     animation: max-ornament-glow 2.4s ease-in-out infinite;
   }
 
-  /* Лампочки переливаются независимо: у групп A и B разные фазы мерцания,
-     скорость сдвига оттенка и его направление. */
+  /* У каждой группы лампочек и у провода свой период и своя фаза перелива. */
   .max-app--newyear .max-schedule__cell--current::before {
     animation:
-      max-garland-twinkle 2.6s ease-in-out infinite,
-      max-garland-hue 9s linear infinite;
-  }
-
-  .max-app--newyear .max-schedule__cell--current::after {
-    animation:
-      max-garland-twinkle 4.3s ease-in-out infinite 1.1s,
-      max-garland-hue 6.5s linear infinite reverse;
+      max-lamp-1 3.4s ease-in-out infinite,
+      max-lamp-2 5.3s ease-in-out -1.9s infinite,
+      max-lamp-3 7.1s ease-in-out -4.3s infinite,
+      max-lamp-wire 11s ease-in-out infinite;
   }
 }
 
-@keyframes max-garland-hue {
-  to {
-    filter: hue-rotate(360deg);
-  }
-}
-
-@keyframes max-garland-twinkle {
+@keyframes max-lamp-1 {
   0%,
   100% {
-    opacity: 1;
+    --lamp-1: 0;
   }
   50% {
-    opacity: 0.3;
+    --lamp-1: 1;
+  }
+}
+
+@keyframes max-lamp-2 {
+  0%,
+  100% {
+    --lamp-2: 0;
+  }
+  50% {
+    --lamp-2: 1;
+  }
+}
+
+@keyframes max-lamp-3 {
+  0%,
+  100% {
+    --lamp-3: 0;
+  }
+  50% {
+    --lamp-3: 1;
+  }
+}
+
+@keyframes max-lamp-wire {
+  0%,
+  100% {
+    --lamp-w: 0;
+  }
+  50% {
+    --lamp-w: 1;
   }
 }
 
