@@ -1106,19 +1106,13 @@
 
 .max-garland__bulb {
   position: absolute;
-  width: 9px;
-  height: 9px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background-color: currentColor;
-  background-image: radial-gradient(
-    circle at 35% 30%,
-    var(--destructive-foreground) 0 1px,
-    transparent 1.5px
-  );
+  background: currentColor;
   box-shadow:
-    0 0 2px currentColor,
-    0 0 8px currentColor,
-    0 0 14px color-mix(in srgb, currentColor 60%, transparent);
+    0 0 3px currentColor,
+    0 0 8px currentColor;
   transform: translate(-50%, -50%);
 }
 
@@ -1128,22 +1122,22 @@
 .max-garland__bulb:nth-child(4n) { color: var(--bulb-red); }
 
 /* Позиции: лампочка висит ровно под каждым провисом провода. */
-.max-garland__bulb:nth-child(1) { top: 5px; left: 8.33%; }
-.max-garland__bulb:nth-child(2) { top: 5px; left: 25%; }
-.max-garland__bulb:nth-child(3) { top: 5px; left: 41.67%; }
-.max-garland__bulb:nth-child(4) { top: 5px; left: 58.33%; }
-.max-garland__bulb:nth-child(5) { top: 5px; left: 75%; }
-.max-garland__bulb:nth-child(6) { top: 5px; left: 91.67%; }
-.max-garland__bulb:nth-child(7) { top: calc(100% - 5px); left: 8.33%; }
-.max-garland__bulb:nth-child(8) { top: calc(100% - 5px); left: 25%; }
-.max-garland__bulb:nth-child(9) { top: calc(100% - 5px); left: 41.67%; }
-.max-garland__bulb:nth-child(10) { top: calc(100% - 5px); left: 58.33%; }
-.max-garland__bulb:nth-child(11) { top: calc(100% - 5px); left: 75%; }
-.max-garland__bulb:nth-child(12) { top: calc(100% - 5px); left: 91.67%; }
-.max-garland__bulb:nth-child(13) { top: 25%; left: 3px; }
-.max-garland__bulb:nth-child(14) { top: 75%; left: 3px; }
-.max-garland__bulb:nth-child(15) { top: 25%; left: calc(100% - 3px); }
-.max-garland__bulb:nth-child(16) { top: 75%; left: calc(100% - 3px); }
+.max-garland__bulb:nth-child(1) { top: 4px; left: 8.33%; }
+.max-garland__bulb:nth-child(2) { top: 4px; left: 25%; }
+.max-garland__bulb:nth-child(3) { top: 4px; left: 41.67%; }
+.max-garland__bulb:nth-child(4) { top: 4px; left: 58.33%; }
+.max-garland__bulb:nth-child(5) { top: 4px; left: 75%; }
+.max-garland__bulb:nth-child(6) { top: 4px; left: 91.67%; }
+.max-garland__bulb:nth-child(7) { top: calc(100% - 4px); left: 8.33%; }
+.max-garland__bulb:nth-child(8) { top: calc(100% - 4px); left: 25%; }
+.max-garland__bulb:nth-child(9) { top: calc(100% - 4px); left: 41.67%; }
+.max-garland__bulb:nth-child(10) { top: calc(100% - 4px); left: 58.33%; }
+.max-garland__bulb:nth-child(11) { top: calc(100% - 4px); left: 75%; }
+.max-garland__bulb:nth-child(12) { top: calc(100% - 4px); left: 91.67%; }
+.max-garland__bulb:nth-child(13) { top: 25%; left: 2.5px; }
+.max-garland__bulb:nth-child(14) { top: 75%; left: 2.5px; }
+.max-garland__bulb:nth-child(15) { top: 25%; left: calc(100% - 2.5px); }
+.max-garland__bulb:nth-child(16) { top: 75%; left: calc(100% - 2.5px); }
 
 @media (prefers-reduced-motion: no-preference) {
   /* Каждая лампочка мерцает и меняет цвет: у двух анимаций свои задержки
@@ -1168,6 +1162,25 @@
     animation-delay: -2.9s, -5.2s;
     animation-duration: 4.7s, 9.7s;
   }
+
+  /* Индивидуальные фазы: задержки идут по квазислучайной лестнице, поэтому
+     соседние лампочки не мигают синхронно и рисунок долго не повторяется. */
+  .max-garland__bulb:nth-child(1) { animation-delay: -0.2s, -1.3s; }
+  .max-garland__bulb:nth-child(2) { animation-delay: -1.1s, -4.2s; }
+  .max-garland__bulb:nth-child(3) { animation-delay: -2.3s, -2.8s; }
+  .max-garland__bulb:nth-child(4) { animation-delay: -0.9s, -6.1s; }
+  .max-garland__bulb:nth-child(5) { animation-delay: -1.9s, -0.6s; }
+  .max-garland__bulb:nth-child(6) { animation-delay: -0.5s, -5.2s; }
+  .max-garland__bulb:nth-child(7) { animation-delay: -2.6s, -3.4s; }
+  .max-garland__bulb:nth-child(8) { animation-delay: -1.5s, -1.9s; }
+  .max-garland__bulb:nth-child(9) { animation-delay: -0.7s, -7.1s; }
+  .max-garland__bulb:nth-child(10) { animation-delay: -2.1s, -2.2s; }
+  .max-garland__bulb:nth-child(11) { animation-delay: -1.3s, -4.9s; }
+  .max-garland__bulb:nth-child(12) { animation-delay: -0.4s, -0.9s; }
+  .max-garland__bulb:nth-child(13) { animation-delay: -2.4s, -5.8s; }
+  .max-garland__bulb:nth-child(14) { animation-delay: -1.7s, -3.1s; }
+  .max-garland__bulb:nth-child(15) { animation-delay: -0.8s, -6.6s; }
+  .max-garland__bulb:nth-child(16) { animation-delay: -2.0s, -2.4s; }
 }
 
 @keyframes max-bulb-twinkle {
