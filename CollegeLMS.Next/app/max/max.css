@@ -1082,10 +1082,10 @@
   /* Период узора в процентах: провисания всегда совпадают с лампочками,
      которые расставлены по той же сетке (6 по горизонтали, 2 по вертикали). */
   background-image:
-    radial-gradient(ellipse 50% 88.89% at 50% 0, transparent 0 88%, var(--garland-wire) 90% 98%, transparent 100%),
-    radial-gradient(ellipse 50% 88.89% at 50% 100%, transparent 0 88%, var(--garland-wire) 90% 98%, transparent 100%),
-    radial-gradient(ellipse 50% 50% at 0 50%, transparent 0 88%, var(--garland-wire) 90% 98%, transparent 100%),
-    radial-gradient(ellipse 50% 50% at 100% 50%, transparent 0 88%, var(--garland-wire) 90% 98%, transparent 100%);
+    radial-gradient(ellipse 50% 44.44% at 50% 0, transparent 0 88%, var(--garland-wire) 90% 98%, transparent 100%),
+    radial-gradient(ellipse 50% 44.44% at 50% 100%, transparent 0 88%, var(--garland-wire) 90% 98%, transparent 100%),
+    radial-gradient(ellipse 27.78% 50% at 0 50%, transparent 0 88%, var(--garland-wire) 90% 98%, transparent 100%),
+    radial-gradient(ellipse 27.78% 50% at 100% 50%, transparent 0 88%, var(--garland-wire) 90% 98%, transparent 100%);
   background-size: 16.667% 9px, 16.667% 9px, 9px 50%, 9px 50%;
   background-position: 0 0, 0 100%, 0 0, 100% 0;
   background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
@@ -1097,40 +1097,53 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  /* Насыщенные «электрические» оттенки; белым остаётся только искра-блик. */
+  --bulb-amber: var(--warning);
+  --bulb-green: var(--success);
+  --bulb-blue: var(--accent-themed);
+  --bulb-red: var(--destructive);
 }
 
 .max-garland__bulb {
   position: absolute;
-  width: 7px;
-  height: 7px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 6px currentColor;
+  background-color: currentColor;
+  background-image: radial-gradient(
+    circle at 35% 30%,
+    var(--destructive-foreground) 0 1px,
+    transparent 1.5px
+  );
+  box-shadow:
+    0 0 2px currentColor,
+    0 0 8px currentColor,
+    0 0 14px color-mix(in srgb, currentColor 60%, transparent);
   transform: translate(-50%, -50%);
 }
 
-.max-garland__bulb:nth-child(4n + 1) { color: var(--warning); }
-.max-garland__bulb:nth-child(4n + 2) { color: var(--success); }
-.max-garland__bulb:nth-child(4n + 3) { color: var(--accent-themed); }
-.max-garland__bulb:nth-child(4n) { color: var(--destructive); }
+.max-garland__bulb:nth-child(4n + 1) { color: var(--bulb-amber); }
+.max-garland__bulb:nth-child(4n + 2) { color: var(--bulb-green); }
+.max-garland__bulb:nth-child(4n + 3) { color: var(--bulb-blue); }
+.max-garland__bulb:nth-child(4n) { color: var(--bulb-red); }
 
 /* Позиции: лампочка висит ровно под каждым провисом провода. */
-.max-garland__bulb:nth-child(1) { top: 8px; left: 8.33%; }
-.max-garland__bulb:nth-child(2) { top: 8px; left: 25%; }
-.max-garland__bulb:nth-child(3) { top: 8px; left: 41.67%; }
-.max-garland__bulb:nth-child(4) { top: 8px; left: 58.33%; }
-.max-garland__bulb:nth-child(5) { top: 8px; left: 75%; }
-.max-garland__bulb:nth-child(6) { top: 8px; left: 91.67%; }
-.max-garland__bulb:nth-child(7) { top: calc(100% - 8px); left: 8.33%; }
-.max-garland__bulb:nth-child(8) { top: calc(100% - 8px); left: 25%; }
-.max-garland__bulb:nth-child(9) { top: calc(100% - 8px); left: 41.67%; }
-.max-garland__bulb:nth-child(10) { top: calc(100% - 8px); left: 58.33%; }
-.max-garland__bulb:nth-child(11) { top: calc(100% - 8px); left: 75%; }
-.max-garland__bulb:nth-child(12) { top: calc(100% - 8px); left: 91.67%; }
-.max-garland__bulb:nth-child(13) { top: 25%; left: 4.5px; }
-.max-garland__bulb:nth-child(14) { top: 75%; left: 4.5px; }
-.max-garland__bulb:nth-child(15) { top: 25%; left: calc(100% - 4.5px); }
-.max-garland__bulb:nth-child(16) { top: 75%; left: calc(100% - 4.5px); }
+.max-garland__bulb:nth-child(1) { top: 5px; left: 8.33%; }
+.max-garland__bulb:nth-child(2) { top: 5px; left: 25%; }
+.max-garland__bulb:nth-child(3) { top: 5px; left: 41.67%; }
+.max-garland__bulb:nth-child(4) { top: 5px; left: 58.33%; }
+.max-garland__bulb:nth-child(5) { top: 5px; left: 75%; }
+.max-garland__bulb:nth-child(6) { top: 5px; left: 91.67%; }
+.max-garland__bulb:nth-child(7) { top: calc(100% - 5px); left: 8.33%; }
+.max-garland__bulb:nth-child(8) { top: calc(100% - 5px); left: 25%; }
+.max-garland__bulb:nth-child(9) { top: calc(100% - 5px); left: 41.67%; }
+.max-garland__bulb:nth-child(10) { top: calc(100% - 5px); left: 58.33%; }
+.max-garland__bulb:nth-child(11) { top: calc(100% - 5px); left: 75%; }
+.max-garland__bulb:nth-child(12) { top: calc(100% - 5px); left: 91.67%; }
+.max-garland__bulb:nth-child(13) { top: 25%; left: 3px; }
+.max-garland__bulb:nth-child(14) { top: 75%; left: 3px; }
+.max-garland__bulb:nth-child(15) { top: 25%; left: calc(100% - 3px); }
+.max-garland__bulb:nth-child(16) { top: 75%; left: calc(100% - 3px); }
 
 @media (prefers-reduced-motion: no-preference) {
   /* Каждая лампочка мерцает и меняет цвет: у двух анимаций свои задержки
@@ -1163,7 +1176,7 @@
     opacity: 1;
   }
   50% {
-    opacity: 0.35;
+    opacity: 0.55;
   }
 }
 
@@ -1172,22 +1185,22 @@
 @keyframes max-bulb-color {
   0%,
   22% {
-    color: var(--warning);
+    color: var(--bulb-amber);
   }
   25%,
   47% {
-    color: var(--success);
+    color: var(--bulb-green);
   }
   50%,
   72% {
-    color: var(--accent-themed);
+    color: var(--bulb-blue);
   }
   75%,
   97% {
-    color: var(--destructive);
+    color: var(--bulb-red);
   }
   100% {
-    color: var(--warning);
+    color: var(--bulb-amber);
   }
 }
 
