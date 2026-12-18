@@ -22,6 +22,8 @@ import { toDateFromTime } from "@/api/schedule"
 import { useMaxContext, type ViewContext } from "@/lib/max-context"
 import { journalHref } from "@/lib/journal"
 import ChangeBadge from "@/components/max/ChangeBadge"
+import GarlandBulbs from "@/components/max/GarlandBulbs"
+import { NEW_YEAR_THEME } from "@/lib/holiday-theme"
 
 type FeedRow =
   | { kind: "entry"; entry: ScheduleResponse }
@@ -312,12 +314,15 @@ export default function DayFeed({
                     : undefined
                 }
                 before={
-                  <div
-                    className={`max-schedule__pair max-schedule__pair--v${(entry.numberPair - 1) % 3}${isCurrent ? " max-schedule__pair--current" : ""}`}
-                    style={{ borderColor: lessonTypeColor(entry.lessonType) }}
-                  >
-                    <Typography.Label>{entry.numberPair}</Typography.Label>
-                  </div>
+                  <>
+                    <div
+                      className={`max-schedule__pair max-schedule__pair--v${(entry.numberPair - 1) % 3}${isCurrent ? " max-schedule__pair--current" : ""}`}
+                      style={{ borderColor: lessonTypeColor(entry.lessonType) }}
+                    >
+                      <Typography.Label>{entry.numberPair}</Typography.Label>
+                    </div>
+                    {isCurrent && NEW_YEAR_THEME ? <GarlandBulbs /> : null}
+                  </>
                 }
                 subtitle={
                   <span className="max-schedule__subtitle-wrap">
