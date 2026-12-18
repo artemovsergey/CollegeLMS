@@ -1130,23 +1130,27 @@
 .max-garland__bulb:nth-child(16) { right: 6px; top: 70%; transform: translateY(-50%); }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Каждая лампочка мерцает и меняет цвет: у двух анимаций свои задержки
+     и длительности, поэтому в любой момент все лампочки разные. */
   .max-garland__bulb {
-    animation: max-bulb-twinkle 3.2s ease-in-out infinite;
+    animation:
+      max-bulb-twinkle 3.2s ease-in-out infinite,
+      max-bulb-color 7.5s linear infinite;
   }
 
   .max-garland__bulb:nth-child(3n + 1) {
-    animation-delay: -0.4s;
-    animation-duration: 2.8s;
+    animation-delay: -0.4s, -1.3s;
+    animation-duration: 2.8s, 6.1s;
   }
 
   .max-garland__bulb:nth-child(3n + 2) {
-    animation-delay: -1.7s;
-    animation-duration: 3.9s;
+    animation-delay: -1.7s, -3.4s;
+    animation-duration: 3.9s, 8.3s;
   }
 
   .max-garland__bulb:nth-child(3n) {
-    animation-delay: -2.9s;
-    animation-duration: 4.7s;
+    animation-delay: -2.9s, -5.2s;
+    animation-duration: 4.7s, 9.7s;
   }
 }
 
@@ -1156,7 +1160,31 @@
     opacity: 1;
   }
   50% {
-    opacity: 0.2;
+    opacity: 0.35;
+  }
+}
+
+/* Цвет идёт по кругу палитры: каждая лампочка в своей точке цикла.
+   Насыщенный цвет держится дольше, переходы короткие. */
+@keyframes max-bulb-color {
+  0%,
+  22% {
+    color: var(--warning);
+  }
+  25%,
+  47% {
+    color: var(--success);
+  }
+  50%,
+  72% {
+    color: var(--accent-themed);
+  }
+  75%,
+  97% {
+    color: var(--destructive);
+  }
+  100% {
+    color: var(--warning);
   }
 }
 
