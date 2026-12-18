@@ -1121,9 +1121,8 @@
   border-radius: 50%;
   background: currentColor;
   box-shadow:
-    0 0 1px currentColor,
-    0 0 4px currentColor,
-    0 0 8px color-mix(in srgb, currentColor 40%, transparent);
+    0 0 0 1px color-mix(in srgb, currentColor 60%, transparent),
+    0 0 4px color-mix(in srgb, currentColor 80%, transparent);
   transform: translate(-50%, -50%);
 }
 
