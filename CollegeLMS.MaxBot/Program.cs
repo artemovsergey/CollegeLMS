@@ -36,10 +36,8 @@ builder
     .Services.AddHttpClient<MaxApiClient>(client =>
     {
         client.BaseAddress = new Uri("https://platform-api2.max.ru");
-        client.DefaultRequestHeaders.Authorization =
-            new System.Net.Http.Headers.AuthenticationHeaderValue(
-                builder.Configuration["MaxBot:AccessToken"] ?? ""
-            );
+        var maxToken = builder.Configuration["MaxBot:AccessToken"] ?? "";
+client.DefaultRequestHeaders.Add("Authorization", maxToken);
     })
     .ConfigurePrimaryHttpMessageHandler(() =>
         new HttpClientHandler
