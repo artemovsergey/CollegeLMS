@@ -7,9 +7,6 @@ using CollegeLMS.API.Mappers;
 using CollegeLMS.API.Response;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Jpeg;
-using SixLabors.ImageSharp.Processing;
 
 namespace CollegeLMS.API.Services;
 
@@ -128,12 +125,9 @@ public class AuthService(AppDbContext db, ITokenService tokenService) : IAuthSer
         var outputPath = Path.Combine(uploadsDir, $"{userId}.jpg");
 
         await using var inputStream = file.OpenReadStream();
-        using var image = await Image.LoadAsync(inputStream, ct);
-        image.Mutate(x =>
-            x.Resize(new ResizeOptions { Size = new Size(256, 256), Mode = ResizeMode.Crop })
-        );
-        var encoder = new JpegEncoder { Quality = 85 };
-        await image.SaveAsync(outputPath, encoder, ct);
+        using var loaded = ImageProcessor.Load(inputStream);
+        using var avatar = ImageProcessor.ResizeCover(loaded, 256, 256);
+        await ImageProcessor.SaveJpegAsync(avatar, outputPath, 85, ct);
 
         user.AvatarPath = $"/uploads/avatars/{userId}.jpg";
         user.UpdatedAt = DateTime.UtcNow;

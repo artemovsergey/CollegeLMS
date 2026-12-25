@@ -391,10 +391,9 @@ public class CorrectionBatchService(
         if (error is not null)
             return Result<CorrectionPositionResponse>.Fail(error, 400);
 
-        var maxRow =
-            await db
-                .CorrectionPositions.Where(p => p.BatchId == batchId)
-                .MaxAsync(p => (int?)p.Row, ct)
+        var maxRow = await db
+            .CorrectionPositions.Where(p => p.BatchId == batchId)
+            .MaxAsync(p => (int?)p.Row, ct)
             ?? 0;
 
         var position = new CorrectionPosition
@@ -813,7 +812,21 @@ public class CorrectionBatchService(
         CancellationToken ct
     )
     {
-        if (request.NumberPair < 1 || request.NumberPair > CorrectionApplyEngine.MaxPair)
+        if (request.ChangeType == ScheduleChangeType.Exam)
+        {
+            if (request.NumberPair != 0)
+                return "Пара для экзамена должна быть 0.";
+
+            if (
+                !string.Equals(
+                    request.Subject?.Trim(),
+                    "ЭКЗАМЕН",
+                    StringComparison.OrdinalIgnoreCase
+                )
+            )
+                return "Предмет экзамена должен быть «ЭКЗАМЕН».";
+        }
+        else if (request.NumberPair < 1 || request.NumberPair > CorrectionApplyEngine.MaxPair)
             return $"Номер пары должен быть от 1 до {CorrectionApplyEngine.MaxPair}.";
 
         if (

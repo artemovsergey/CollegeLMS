@@ -24,9 +24,8 @@ builder.Services.AddSingleton(TimeZoneProvider.Resolve(builder.Configuration["Ma
 // EF Core
 builder.Services.AddDbContext<MaxBotDbContext>(options =>
     options
-        .UseNpgsql(
-            builder.Configuration.GetConnectionString("DefaultConnection"),
-            npgsql => npgsql.MigrationsAssembly(typeof(MaxBotDbContext).Assembly.FullName)
+        .UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"), npgsql =>
+            npgsql.MigrationsAssembly(typeof(MaxBotDbContext).Assembly.FullName)
         )
         .UseSnakeCaseNamingConvention()
 );
@@ -64,6 +63,9 @@ builder.Services.AddHostedService(sp => sp.GetRequiredService<ScheduleNotifier>(
 
 builder.Services.AddSingleton<PracticeNotifier>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<PracticeNotifier>());
+
+builder.Services.AddSingleton<NewYearGreeter>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<NewYearGreeter>());
 
 builder.Services.AddScoped<ChangeNotifier>();
 builder.Services.AddScoped<CorrectionImageSender>();
@@ -134,18 +136,22 @@ using (var scope = app.Services.CreateScope())
 
         CREATE UNIQUE INDEX IF NOT EXISTS ix_practice_notifications_practice_event
             ON practice_notifications (practice_id, event);
+
+        CREATE TABLE IF NOT EXISTS new_year_greetings (
+            max_chat_id BIGINT NOT NULL,
+            year INTEGER NOT NULL,
+            sent_at TIMESTAMPTZ NOT NULL,
+            PRIMARY KEY (max_chat_id, year)
+        );
         """
     );
 }
 
-app.MapGet(
-    "/health",
-    async (MaxBotDbContext db) =>
-    {
-        var canConnect = await db.Database.CanConnectAsync();
-        return Results.Ok(new { status = canConnect ? "ok" : "db unreachable" });
-    }
-);
+app.MapGet("/health", async (MaxBotDbContext db) =>
+{
+    var canConnect = await db.Database.CanConnectAsync();
+    return Results.Ok(new { status = canConnect ? "ok" : "db unreachable" });
+});
 
 // Уведомления об изменениях расписания от API CollegeLMS.
 // Fail-safe: любые исключения логируются и не пробрасываются наружу.

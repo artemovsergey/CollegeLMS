@@ -10,6 +10,7 @@ using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 
 namespace CollegeLMS.MaxBot.Tests;
 
@@ -108,7 +109,12 @@ public class ScheduleNotifierTests
     }
 
     private static ScheduleNotifier BuildNotifier(ServiceProvider provider) =>
-        new(provider, TimeZoneInfo.Utc, NullLogger<ScheduleNotifier>.Instance);
+        new(
+            provider,
+            TimeZoneInfo.Utc,
+            Options.Create(new MaxBotOptions()),
+            NullLogger<ScheduleNotifier>.Instance
+        );
 
     private static async Task InvokeSendDueAsync(
         ScheduleNotifier notifier,

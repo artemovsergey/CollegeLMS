@@ -22,6 +22,9 @@ public sealed class SimulatedEntry
     public string? Note { get; set; }
     public bool IsSelfStudy { get; set; }
 
+    /// <summary>Экзамен: отдельная запись в нулевой паре без преподавателя и времени.</summary>
+    public bool IsExam { get; set; }
+
     /// <summary>
     /// Пара только для информирования («сам.р.» без «+»): в расписании её нет,
     /// она показана, чтобы диспетчер видел уже существующую пометку.
@@ -181,8 +184,7 @@ public sealed class CorrectionApplyEngine(AppDbContext db, IBellScheduleService 
     {
         var result = new SimulationResult();
 
-        var targets =
-            forcedTargets?.ToList()
+        var targets = forcedTargets?.ToList()
             ?? positions
                 .Where(p => p.GroupId != Guid.Empty)
                 .Select(p => (p.GroupId, (DayOfWeek)p.DayOfWeek, p.Week))
@@ -276,7 +278,15 @@ public sealed class CorrectionApplyEngine(AppDbContext db, IBellScheduleService 
                 continue;
             }
 
-            if (position.NumberPair < 1 || position.NumberPair > MaxPair)
+            if (position.ChangeType == ScheduleChangeType.Exam)
+            {
+                if (position.NumberPair != 0)
+                {
+                    result.Errors.Add(Error(position.Row, 6, "Пара для экзамена должна быть 0."));
+                    continue;
+                }
+            }
+            else if (position.NumberPair < 1 || position.NumberPair > MaxPair)
             {
                 result.Errors.Add(
                     Error(position.Row, 6, $"некорректный № пары: ожидается число 1–{MaxPair}.")
@@ -299,7 +309,8 @@ public sealed class CorrectionApplyEngine(AppDbContext db, IBellScheduleService 
             var hasSubject = !string.IsNullOrWhiteSpace(position.Subject);
             var hasTeacher =
                 position.TeacherId.HasValue || !string.IsNullOrWhiteSpace(position.TeacherName);
-            if (hasSubject != hasTeacher)
+            var isExam = position.ChangeType == ScheduleChangeType.Exam;
+            if (!isExam && hasSubject != hasTeacher)
             {
                 result.Errors.Add(
                     Error(
@@ -311,7 +322,46 @@ public sealed class CorrectionApplyEngine(AppDbContext db, IBellScheduleService 
                 continue;
             }
 
-            if (position.ChangeType != ScheduleChangeType.Remove && !hasSubject)
+            if (isExam)
+            {
+                if (
+                    !string.Equals(
+                        position.Subject?.Trim(),
+                        "ЭКЗАМЕН",
+                        StringComparison.OrdinalIgnoreCase
+                    )
+                )
+                {
+                    result.Errors.Add(
+                        Error(position.Row, 4, "Предмет экзамена должен быть «ЭКЗАМЕН».")
+                    );
+                    continue;
+                }
+
+                // Экзамен — это событие группы без преподавателя, примечания и
+                // снимаемого занятия. Заполненные поля здесь означают ошибку в
+                // исходных данных, а не особый вид экзамена.
+                if (
+                    position.TeacherId.HasValue
+                    || !string.IsNullOrWhiteSpace(position.TeacherName)
+                    || !string.IsNullOrWhiteSpace(position.Note)
+                    || !string.IsNullOrWhiteSpace(position.RemovedSubject)
+                    || position.RemovedTeacherId.HasValue
+                    || !string.IsNullOrWhiteSpace(position.RemovedTeacherName)
+                    || position.RemovedNumberPair.HasValue
+                )
+                {
+                    result.Errors.Add(
+                        Error(
+                            position.Row,
+                            4,
+                            "Для экзамена не указываются преподаватель, примечание и снимаемое занятие."
+                        )
+                    );
+                    continue;
+                }
+            }
+            else if (position.ChangeType != ScheduleChangeType.Remove && !hasSubject)
             {
                 result.Errors.Add(
                     Error(position.Row, 4, "не заполнены предмет и преподаватель (вводится).")
@@ -400,6 +450,42 @@ public sealed class CorrectionApplyEngine(AppDbContext db, IBellScheduleService 
 
             switch (position.ChangeType)
             {
+                // Экзамен — событие группы в нулевой паре: одна запись без
+                // преподавателя, аудитории и времени, с собственным типом журнала.
+                case ScheduleChangeType.Exam:
+                {
+                    var examEntry = new SimulatedEntry
+                    {
+                        GroupId = group.Id,
+                        GroupName = group.Name,
+                        DayOfWeek = day,
+                        Week = position.Week,
+                        NumberPair = 0,
+                        Subject = "ЭКЗАМЕН",
+                        Room = string.Empty,
+                        TeacherId = null,
+                        TeacherName = null,
+                        Note = null,
+                        IsExam = true,
+                        PendingChangeType = nameof(ScheduleChangeType.Exam),
+                    };
+                    list.Add(examEntry);
+
+                    if (execute)
+                        ApplyCreatedEntry(
+                            position,
+                            group,
+                            examEntry,
+                            utcNow,
+                            correctionDate,
+                            appliedByUserId,
+                            ScheduleChangeType.Exam,
+                            bellByDay,
+                            result
+                        );
+                    break;
+                }
+
                 case ScheduleChangeType.Add:
                 {
                     // Одна операция «Добавить» покрывает три исхода: новое
@@ -502,48 +588,18 @@ public sealed class CorrectionApplyEngine(AppDbContext db, IBellScheduleService 
 
                     if (execute)
                     {
-                        var isFirst = true;
                         foreach (var entry in addEntries)
-                        {
-                            var entity = CreateEntity(entry, utcNow, bellByDay);
-                            entry.Entity = entity;
-                            db.ScheduleEntries.Add(entity);
-
-                            var history = BuildHistory(
+                            ApplyCreatedEntry(
                                 position,
-                                ScheduleChangeType.Add,
-                                entry.Subject,
-                                entry.TeacherId,
-                                entity.Room,
-                                entry.NumberPair,
-                                null,
-                                null,
-                                null,
-                                null,
+                                group,
+                                entry,
                                 utcNow,
-                                appliedByUserId
+                                correctionDate,
+                                appliedByUserId,
+                                ScheduleChangeType.Add,
+                                bellByDay,
+                                result
                             );
-                            ApplyOrAppendHistory(position, history, isFirst, result);
-                            isFirst = false;
-
-                            result.Changes.Add(
-                                new ScheduleChangeDto
-                                {
-                                    Id = history.Id,
-                                    ChangeType = nameof(ScheduleChangeType.Add),
-                                    GroupId = group.Id,
-                                    GroupName = group.Name,
-                                    TeacherId = entry.TeacherId,
-                                    TeacherName = entry.TeacherName,
-                                    DayOfWeek = position.DayOfWeek,
-                                    Week = position.Week,
-                                    NumberPair = entry.NumberPair,
-                                    Subject = entry.Subject,
-                                    Note = position.Note,
-                                    CorrectionDate = correctionDate,
-                                }
-                            );
-                        }
                     }
                     break;
                 }
@@ -909,8 +965,8 @@ public sealed class CorrectionApplyEngine(AppDbContext db, IBellScheduleService 
 
             // В журнал идёт запись «добавлено» на каждого преподавателя: что
             // снято в паре назначения и откуда пришёл перенос — её поля Removed*.
-            var freed =
-                MatchFreedSource(slotSources, entry) ?? MatchFreedSource(movedSources, entry);
+            var freed = MatchFreedSource(slotSources, entry)
+                ?? MatchFreedSource(movedSources, entry);
             freedSources.Add(freed);
             var history = BuildHistory(
                 position,
@@ -1088,6 +1144,62 @@ public sealed class CorrectionApplyEngine(AppDbContext db, IBellScheduleService 
 
         db.ScheduleHistory.Add(history);
         result.History.Add(history);
+    }
+
+    /// <summary>
+    /// Создаёт запись расписания, журнал и уведомление для одной добавленной
+    /// строки (обычной пары или экзамена). Первая запись позиции — та, по
+    /// которой позиция откатывается; остальные идут в журнал как обычные.
+    /// </summary>
+    private void ApplyCreatedEntry(
+        CorrectionPosition position,
+        Group group,
+        SimulatedEntry entry,
+        DateTime utcNow,
+        DateTime? correctionDate,
+        Guid appliedByUserId,
+        ScheduleChangeType changeType,
+        Dictionary<DayOfWeek, Dictionary<int, (TimeSpan Start, TimeSpan End)>> bellByDay,
+        SimulationResult result
+    )
+    {
+        var entity = CreateEntity(entry, utcNow, bellByDay);
+        entry.Entity = entity;
+        db.ScheduleEntries.Add(entity);
+
+        var history = BuildHistory(
+            position,
+            changeType,
+            entry.Subject,
+            entry.TeacherId,
+            entity.Room,
+            entry.NumberPair,
+            null,
+            null,
+            null,
+            null,
+            utcNow,
+            appliedByUserId
+        );
+        ApplyOrAppendHistory(position, history, position.HistoryId is null, result);
+
+        result.Changes.Add(
+            new ScheduleChangeDto
+            {
+                Id = history.Id,
+                ChangeType = changeType.ToString(),
+                GroupId = group.Id,
+                GroupName = group.Name,
+                TeacherId = entry.TeacherId,
+                TeacherName = entry.TeacherName,
+                DayOfWeek = position.DayOfWeek,
+                Week = position.Week,
+                NumberPair = entry.NumberPair,
+                Subject = entry.Subject,
+                Note = position.Note,
+                CorrectionDate = correctionDate,
+            }
+        );
     }
 
     private static ScheduleHistory BuildHistory(
@@ -1318,11 +1430,15 @@ public sealed class CorrectionApplyEngine(AppDbContext db, IBellScheduleService 
         Dictionary<DayOfWeek, Dictionary<int, (TimeSpan Start, TimeSpan End)>> bellByDay
     )
     {
+        // Экзамену не нужен звонок, но БД требует start_time < end_time:
+        // минимальный интервал в одну минуту проходит CHECK, а UI скрывает
+        // время для LessonType.Exam (карточка без номера пары и времени).
         var (start, end) =
-            bellByDay.GetValueOrDefault(entry.DayOfWeek) is { } dayMap
+            entry.IsExam ? (TimeSpan.Zero, TimeSpan.FromMinutes(1))
+            : bellByDay.GetValueOrDefault(entry.DayOfWeek) is { } dayMap
             && dayMap.TryGetValue(entry.NumberPair, out var time)
                 ? time
-                : ScheduleImportService.GetPairTime(entry.DayOfWeek, entry.NumberPair);
+            : ScheduleImportService.GetPairTime(entry.DayOfWeek, entry.NumberPair);
         return new ScheduleEntry
         {
             Id = Guid.NewGuid(),
@@ -1335,7 +1451,7 @@ public sealed class CorrectionApplyEngine(AppDbContext db, IBellScheduleService 
             StartTime = start,
             EndTime = end,
             Weeks = [entry.Week],
-            LessonType = LessonType.None,
+            LessonType = entry.IsExam ? LessonType.Exam : LessonType.None,
             CreatedAt = utcNow,
             UpdatedAt = utcNow,
         };

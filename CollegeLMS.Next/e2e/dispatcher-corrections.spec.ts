@@ -475,3 +475,262 @@ test.describe("Обратная операция: интерфейс → XLSX �
     })
   }
 })
+
+test.describe("Операция «Экзамен»", () => {
+  test.setTimeout(120000)
+
+  test("exam operation is available in position dialog", async ({
+    page,
+    request,
+  }) => {
+    const { token } = session
+    const created: string[] = []
+
+    try {
+      await correctionPage(page)
+      created.push(await createBatchByUi(page, ROUND_TRIP_DATES[0]))
+
+      // Группу берём из API: payload должен содержать ровно те id и имя,
+      // которые выбрал интерфейс.
+      const groupsResponse = await request.get("/api/groups?pageSize=200", {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      const groups = (await groupsResponse.json()).data as {
+        id: string
+        name: string
+      }[]
+      const group = groups[0]
+      expect(group, "в системе должна быть хотя бы одна группа").toBeTruthy()
+
+      await page.getByRole("button", { name: "Добавить позицию" }).click()
+      const dialog = page.getByRole("dialog")
+      await expect(dialog).toBeVisible()
+
+      const exam = dialog.getByRole("radio", { name: /^Экзамен/ })
+      await expect(exam, "в диалоге должна быть карточка «Экзамен»").toBeVisible()
+      await exam.click()
+
+      await expect(
+        dialog.getByText("ЭКЗАМЕН", { exact: true }),
+        "в предпросмотре строки должен появиться предмет «ЭКЗАМЕН»"
+      ).toBeVisible()
+
+      await dialog.locator("#position-group").click()
+      await page
+        .getByRole("textbox", { name: "Поиск группы по названию" })
+        .fill(group.name)
+      await page.getByRole("option", { name: group.name }).first().click()
+
+      // Экзамен — день группы: пары, преподавателя, предмета и примечания нет.
+      for (const step of ["Пара", "Преподаватель", "Предмет", "Примечание"]) {
+        await expect(
+          dialog.getByRole("heading", { name: step, exact: true }),
+          `шаг «${step}» не должен показываться для экзамена`
+        ).toHaveCount(0)
+      }
+
+      const submit = dialog.getByRole("button", { name: "Добавить позицию" })
+      await expect(submit).toBeEnabled()
+      const positionUrl = `/api/schedule/correction/batches/${created[0]}/positions`
+      const [postRequest, postResponse] = await Promise.all([
+        page.waitForRequest(
+          (request) => request.method() === "POST" && request.url().endsWith(positionUrl)
+        ),
+        page.waitForResponse(
+          (response) =>
+            response.request().method() === "POST" &&
+            response.url().endsWith(positionUrl)
+        ),
+        submit.click(),
+      ])
+      expect(
+        postResponse.status(),
+        `сервер должен принять позицию экзамена: ${await postResponse.text()}`
+      ).toBe(200)
+      expect(postRequest.postDataJSON()).toEqual({
+        changeType: "Exam",
+        groupId: group.id,
+        groupName: group.name,
+        numberPair: 0,
+        subject: "ЭКЗАМЕН",
+        teacherId: null,
+        teacherName: null,
+        removedSubject: null,
+        removedTeacherId: null,
+        removedTeacherName: null,
+        removedNumberPair: null,
+        note: null,
+      })
+      await expect(dialog).toBeHidden()
+    } finally {
+      for (const batchId of created) {
+        await deleteBatch(request, token, batchId).catch(() => undefined)
+      }
+    }
+  })
+
+  test("group search ignores spaces in exam position dialog", async ({
+    page,
+    request,
+  }) => {
+    const { token } = session
+    const created: string[] = []
+
+    try {
+      await correctionPage(page)
+      created.push(await createBatchByUi(page, ROUND_TRIP_DATES[0]))
+
+      const groupsResponse = await request.get("/api/groups?pageSize=200", {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      const groups = (await groupsResponse.json()).data as {
+        id: string
+        name: string
+      }[]
+      // Берём группу с пробелом в названии: пользователь часто вводит имя
+      // без пробела («РЭУ242» вместо «РЭУ 242») — поиск должен находить её.
+      const group = groups.find((item) => /\s/.test(item.name)) ?? groups[0]
+      expect(group, "в системе должна быть хотя бы одна группа").toBeTruthy()
+      const compactName = group.name.replace(/\s+/g, "")
+
+      await page.getByRole("button", { name: "Добавить позицию" }).click()
+      const dialog = page.getByRole("dialog")
+      await expect(dialog).toBeVisible()
+      await dialog.getByRole("radio", { name: /^Экзамен/ }).click()
+
+      await dialog.locator("#position-group").click()
+      const search = page.getByRole("textbox", {
+        name: "Поиск группы по названию",
+      })
+      await search.fill(compactName)
+
+      await expect(
+        page.getByRole("option", { name: group.name }).first(),
+        `поиск без пробелов («${compactName}») должен находить «${group.name}»`
+      ).toBeVisible()
+      await expect(dialog.getByText("Групп не найдено")).toHaveCount(0)
+    } finally {
+      for (const batchId of created) {
+        await deleteBatch(request, token, batchId).catch(() => undefined)
+      }
+    }
+  })
+
+  test("exam is visible in day schedule and position editor", async ({
+    page,
+    request,
+  }) => {
+    const { token } = session
+    const headers = { Authorization: `Bearer ${token}` }
+    const created: string[] = []
+
+    // Дата не пересекается с остальными тестами файла — в списке пакетов
+    // строку нашего пакета нельзя спутать с чужой.
+    const examDate = "2026-10-20"
+
+    try {
+      const groupsResponse = await request.get("/api/groups?pageSize=200", {
+        headers,
+      })
+      const groups = (await groupsResponse.json()).data as {
+        id: string
+        name: string
+      }[]
+      const group = groups[0]
+      expect(group, "в системе должна быть хотя бы одна группа").toBeTruthy()
+
+      // Пакеты от неудачных прогонов мешают открыть нужный по дате.
+      const listed = await request.get(
+        "/api/schedule/correction/batches?page=1&pageSize=100",
+        { headers }
+      )
+      const items =
+        ((await listed.json()).data as {
+          items: { id: string; correctionDate: string }[]
+        }).items ?? []
+      for (const batch of items.filter(
+        (batch) => batch.correctionDate.slice(0, 10) === examDate
+      )) {
+        await request.delete(`/api/schedule/correction/batches/${batch.id}`, {
+          headers,
+        })
+      }
+
+      // Экзамен — позиция пакета; применяем её через API, нас интересует
+      // отображение уже применённого экзамена.
+      const batchResponse = await request.post(
+        "/api/schedule/correction/batches",
+        { headers, data: { correctionDate: `${examDate}T00:00:00` } }
+      )
+      expect(batchResponse.ok()).toBeTruthy()
+      const batchId = ((await batchResponse.json()).data as { id: string }).id
+      created.push(batchId)
+
+      const positionResponse = await request.post(
+        `/api/schedule/correction/batches/${batchId}/positions`,
+        {
+          headers,
+          data: {
+            changeType: "Exam",
+            groupId: group.id,
+            groupName: group.name,
+            numberPair: 0,
+            subject: "ЭКЗАМЕН",
+            teacherId: null,
+            teacherName: null,
+            removedSubject: null,
+            removedTeacherId: null,
+            removedTeacherName: null,
+            removedNumberPair: null,
+            note: null,
+          },
+        }
+      )
+      expect(
+        positionResponse.ok(),
+        `позиция экзамена: ${await positionResponse.text()}`
+      ).toBeTruthy()
+
+      // Редактор позиций: в фильтре типов есть «Экзамен», а сама позиция
+      // помечена как добавление (вывод операции «Экзамен» в журнал).
+      await correctionPage(page)
+      const dateLabel = new Date(`${examDate}T00:00:00`).toLocaleDateString("ru-RU")
+      await page.getByLabel(`Открыть пакет за ${dateLabel}`).click()
+      await expect(page.getByText("Редактор пакета")).toBeVisible()
+
+      await page.getByRole("button", { name: "Фильтр по типу операции" }).click()
+      const examOption = page.getByRole("option", { name: "Экзамен" })
+      await expect(examOption).toBeVisible()
+      await examOption.click()
+      await expect(
+        page.getByText("Группа — ЭКЗАМЕН", { exact: true }),
+        "заголовок позиции экзамена"
+      ).toBeVisible()
+      await expect(
+        page.getByText("Добавлено", { exact: true }),
+        "бейдж позиции экзамена"
+      ).toBeVisible()
+
+      // Применяем пакет и смотрим день группы: экзамен — отдельная карточка
+      // без номера пары технического времени.
+      const applied = await request.post(
+        `/api/schedule/correction/batches/${batchId}/apply`,
+        { headers }
+      )
+      expect(applied.ok(), `применение пакета: ${await applied.text()}`).toBeTruthy()
+
+      await useDispatcherSession(page, session)
+      await page.goto(
+        `/schedule?view=day&date=${examDate}&groupId=${encodeURIComponent(group.id)}`
+      )
+      const examCard = page.getByRole("group", { name: "Экзамен" }).first()
+      await expect(examCard).toBeVisible()
+      await expect(examCard).toContainText("🎓 ЭКЗАМЕН")
+      await expect(examCard).not.toContainText("00:00")
+    } finally {
+      for (const batchId of created) {
+        await deleteBatch(request, token, batchId).catch(() => undefined)
+      }
+    }
+  })
+})

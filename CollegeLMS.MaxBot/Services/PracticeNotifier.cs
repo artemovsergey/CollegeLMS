@@ -2,6 +2,7 @@ using CollegeLMS.MaxBot.Clients;
 using CollegeLMS.MaxBot.Data;
 using CollegeLMS.MaxBot.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace CollegeLMS.MaxBot.Services;
 
@@ -15,14 +16,21 @@ public class PracticeNotifier : BackgroundService
 {
     private readonly IServiceProvider _sp;
     private readonly TimeZoneInfo _tz;
+    private readonly MaxBotOptions _options;
     private readonly ILogger<PracticeNotifier> _logger;
 
     private readonly TimeSpan _window = TimeSpan.FromMinutes(15);
 
-    public PracticeNotifier(IServiceProvider sp, TimeZoneInfo tz, ILogger<PracticeNotifier> logger)
+    public PracticeNotifier(
+        IServiceProvider sp,
+        TimeZoneInfo tz,
+        IOptions<MaxBotOptions> options,
+        ILogger<PracticeNotifier> logger
+    )
     {
         _sp = sp;
         _tz = tz;
+        _options = options.Value;
         _logger = logger;
     }
 
@@ -163,8 +171,8 @@ public class PracticeNotifier : BackgroundService
 
         var text =
             practiceEvent == PracticeEvent.Started
-                ? MessageFormatter.FormatPracticeStarted(practice)
-                : MessageFormatter.FormatPracticeFinished(practice);
+                ? MessageFormatter.FormatPracticeStarted(practice, _options.NewYearTheme)
+                : MessageFormatter.FormatPracticeFinished(practice, _options.NewYearTheme);
 
         var sent = false;
         foreach (var user in recipients)

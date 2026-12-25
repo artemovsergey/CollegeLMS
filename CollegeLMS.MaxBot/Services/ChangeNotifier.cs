@@ -49,7 +49,10 @@ public class ChangeNotifier
         {
             try
             {
-                var text = MessageFormatter.FormatCorrectionDigest(recipientRevisions);
+                var text = MessageFormatter.FormatCorrectionDigest(
+                    recipientRevisions,
+                    _options.NewYearTheme
+                );
                 var buttons = BuildDayButtons(groupId, teacherId, recipientRevisions);
                 await _max.SendInlineKeyboardAsync(chatId, text, buttons, ct: ct);
             }

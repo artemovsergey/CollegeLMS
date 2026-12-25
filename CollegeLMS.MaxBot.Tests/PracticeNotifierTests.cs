@@ -10,6 +10,7 @@ using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 
 namespace CollegeLMS.MaxBot.Tests;
 
@@ -141,7 +142,12 @@ public class PracticeNotifierTests
     }
 
     private static PracticeNotifier BuildNotifier(ServiceProvider provider) =>
-        new(provider, TimeZoneInfo.Utc, NullLogger<PracticeNotifier>.Instance);
+        new(
+            provider,
+            TimeZoneInfo.Utc,
+            Options.Create(new MaxBotOptions()),
+            NullLogger<PracticeNotifier>.Instance
+        );
 
     private static async Task InvokeSendDueAsync(
         PracticeNotifier notifier,

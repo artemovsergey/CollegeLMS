@@ -25,14 +25,16 @@ public static class MessageFormatter
     public static string FormatDaySchedule(
         List<ScheduleResponse> entries,
         int dayOfWeek,
-        string entityName
+        string entityName,
+        bool newYear = false
     )
     {
+        var title = HolidayTheme.Prefix($"📋 *{DayNames[dayOfWeek]}*", newYear);
         if (entries.Count == 0)
-            return $"📋 *{DayNames[dayOfWeek]}*\n\nРасписания нет — выходной!";
+            return $"{title}\n\nРасписания нет — выходной!";
 
         var sb = new System.Text.StringBuilder();
-        sb.AppendLine($"📋 *{DayNames[dayOfWeek]}* — {entityName}");
+        sb.AppendLine($"{title} — {entityName}");
         sb.AppendLine();
 
         foreach (var e in entries.OrderBy(x => x.NumberPair))
@@ -46,8 +48,15 @@ public static class MessageFormatter
                 _ => "📚",
             };
 
-            sb.AppendLine($"*{e.NumberPair}.* {type} {e.Subject}");
-            sb.AppendLine($"    🕐 {e.StartTime:hh\\:mm}–{e.EndTime:hh\\:mm}  📍 {e.Room}");
+            if (IsExam(e))
+            {
+                sb.AppendLine($"🎓 {e.Subject}");
+            }
+            else
+            {
+                sb.AppendLine($"*{e.NumberPair}.* {type} {e.Subject}");
+                sb.AppendLine($"    🕐 {e.StartTime:hh\\:mm}–{e.EndTime:hh\\:mm}  📍 {e.Room}");
+            }
 
             if (e.TeacherName is not null)
                 sb.AppendLine($"    👨‍🏫 {e.TeacherName}");
@@ -69,17 +78,24 @@ public static class MessageFormatter
     }
 
     /// <summary>Уведомление о начале практики (день начала периода).</summary>
-    public static string FormatPracticeStarted(PracticeDto practice) =>
-        FormatPracticeEvent(practice, "🎓", "Началась практика");
+    public static string FormatPracticeStarted(PracticeDto practice, bool newYear = false) =>
+        FormatPracticeEvent(practice, "🎓", "Началась практика", newYear);
 
     /// <summary>Уведомление об окончании практики (день окончания периода).</summary>
-    public static string FormatPracticeFinished(PracticeDto practice) =>
-        FormatPracticeEvent(practice, "🏁", "Закончилась практика");
+    public static string FormatPracticeFinished(PracticeDto practice, bool newYear = false) =>
+        FormatPracticeEvent(practice, "🏁", "Закончилась практика", newYear);
 
-    private static string FormatPracticeEvent(PracticeDto practice, string icon, string title)
+    private static string FormatPracticeEvent(
+        PracticeDto practice,
+        string icon,
+        string title,
+        bool newYear = false
+    )
     {
         var sb = new System.Text.StringBuilder();
-        sb.AppendLine($"{icon} *{title} {PracticeDisplayName(practice)}*");
+        sb.AppendLine(
+            HolidayTheme.Prefix($"{icon} *{title} {PracticeDisplayName(practice)}*", newYear)
+        );
         sb.AppendLine(
             $"{PracticeKindLabel(practice)}: {practice.GroupName} · {PracticeTeachers(practice)} (с {practice.DateFrom:dd.MM.yyyy} по {practice.DateTo:dd.MM.yyyy})"
         );
@@ -126,11 +142,13 @@ public static class MessageFormatter
     public static string FormatDaySchedule(
         ScheduleDayViewDto day,
         string entityName,
-        bool showGroup
+        bool showGroup,
+        bool newYear = false
     )
     {
         var sb = new System.Text.StringBuilder();
-        sb.AppendLine($"📋 *{FormatLongDate(day.Date)}* — {entityName}");
+        var title = HolidayTheme.Prefix($"📋 *{FormatLongDate(day.Date)}*", newYear);
+        sb.AppendLine($"{title} — {entityName}");
 
         if (day.IsSunday)
         {
@@ -171,8 +189,15 @@ public static class MessageFormatter
             }
 
             var e = row.Entry!;
-            sb.AppendLine($"*{e.NumberPair}.* {LessonTypeIcon(e.LessonType)} {e.Subject}");
-            sb.AppendLine($"    🕐 {e.StartTime:hh\\:mm}–{e.EndTime:hh\\:mm}  📍 {e.Room}");
+            if (IsExam(e))
+            {
+                sb.AppendLine($"🎓 {e.Subject}");
+            }
+            else
+            {
+                sb.AppendLine($"*{e.NumberPair}.* {LessonTypeIcon(e.LessonType)} {e.Subject}");
+                sb.AppendLine($"    🕐 {e.StartTime:hh\\:mm}–{e.EndTime:hh\\:mm}  📍 {e.Room}");
+            }
 
             if (showGroup && e.GroupName.Length > 0)
                 sb.AppendLine($"    🏫 {e.GroupName}");
@@ -197,13 +222,16 @@ public static class MessageFormatter
     public static string FormatWeekSchedule(
         ScheduleWeekViewDto week,
         string entityName,
-        bool showGroup
+        bool showGroup,
+        bool newYear = false
     )
     {
         var sb = new System.Text.StringBuilder();
-        sb.AppendLine(
-            $"📅 *Неделя {week.Week} · {FormatShortDate(week.WeekStart)}–{FormatShortDate(week.WeekStart.AddDays(6))}* — {entityName}"
+        var title = HolidayTheme.Prefix(
+            $"📅 *Неделя {week.Week} · {FormatShortDate(week.WeekStart)}–{FormatShortDate(week.WeekStart.AddDays(6))}*",
+            newYear
         );
+        sb.AppendLine($"{title} — {entityName}");
         sb.AppendLine();
 
         foreach (var day in week.Days.OrderBy(d => DayIndex(d.DayOfWeek)))
@@ -243,11 +271,18 @@ public static class MessageFormatter
                         }
 
                         var e = row.Entry!;
-                        var pairLine =
-                            $"*{e.NumberPair}.* {LessonTypeIcon(e.LessonType)} {e.Subject} ({e.StartTime:hh\\:mm}–{e.EndTime:hh\\:mm}, {e.Room})";
-                        if (showGroup && e.GroupName.Length > 0)
-                            pairLine += $" — {e.GroupName}";
-                        sb.AppendLine(pairLine);
+                        if (IsExam(e))
+                        {
+                            sb.AppendLine($"🎓 {e.Subject}");
+                        }
+                        else
+                        {
+                            var pairLine =
+                                $"*{e.NumberPair}.* {LessonTypeIcon(e.LessonType)} {e.Subject} ({e.StartTime:hh\\:mm}–{e.EndTime:hh\\:mm}, {e.Room})";
+                            if (showGroup && e.GroupName.Length > 0)
+                                pairLine += $" — {e.GroupName}";
+                            sb.AppendLine(pairLine);
+                        }
                         AppendChangeMarkers(sb, e);
                     }
 
@@ -261,6 +296,12 @@ public static class MessageFormatter
 
         return sb.ToString().TrimEnd();
     }
+
+    /// <summary>
+    /// Экзамен в API — нулевая пара с техническим интервалом 00:00–00:01.
+    /// В выводе это событие, а не пара: времени, кабинета и номера нет.
+    /// </summary>
+    private static bool IsExam(ScheduleResponse entry) => entry.LessonType == "Exam";
 
     private static string LessonTypeIcon(string lessonType) =>
         lessonType switch
@@ -376,6 +417,7 @@ public static class MessageFormatter
             var marker =
                 isSelfStudy && isRemove ? "🟣 сам.р. (самостоятельная работа)"
                 : isRemove ? "🔴 снято"
+                : tag.ChangeType == "Exam" ? "🟢 ЭКЗАМЕН"
                 : "🟢 добавлено";
 
             var details = new List<string>();
@@ -397,6 +439,7 @@ public static class MessageFormatter
         {
             "Remove" => "снята",
             "Add" or "Replace" or "Move" => "добавлена",
+            "Exam" => "экзамен добавлен",
             _ => "изменена",
         };
     }
@@ -433,10 +476,13 @@ public static class MessageFormatter
     /// Сводное уведомление об изменениях: карточки, как в веб-приложении.
     /// Одно сообщение на подписчика, без ссылок.
     /// </summary>
-    public static string FormatCorrectionDigest(List<ScheduleRevision> revisions)
+    public static string FormatCorrectionDigest(
+        List<ScheduleRevision> revisions,
+        bool newYear = false
+    )
     {
         var sb = new System.Text.StringBuilder();
-        sb.AppendLine("🔔 **Изменения в расписании**");
+        sb.AppendLine(HolidayTheme.Prefix("🔔 **Изменения в расписании**", newYear));
 
         foreach (var r in revisions)
         {
@@ -446,6 +492,13 @@ public static class MessageFormatter
 
         return sb.ToString().TrimEnd();
     }
+
+    /// <summary>Поздравление с Новым годом для рассылки 31 декабря вечером.</summary>
+    public static string FormatNewYearGreeting() =>
+        "🎄 **С наступающим Новым годом!**\n\n"
+        + "Пусть в новом году пары будут короткими, перемены — только к лучшему, "
+        + "а сессия — доброй. Спасибо, что были с нами весь год!\n\n"
+        + "🎅 ❄️";
 
     /// <summary>Карточка одной позиции изменения — как карточка в веб-приложении.</summary>
     private static string FormatRevisionCard(ScheduleRevision r)
@@ -460,9 +513,18 @@ public static class MessageFormatter
         badges.Add($"{r.DayOfWeek}, {r.Week}-я неделя");
         sb.AppendLine(string.Join(" · ", badges));
 
-        var details = new List<string> { $"🏫 **{r.GroupName}**", $"🕐 {FormatPairLabel(r)}" };
-        if (!string.IsNullOrWhiteSpace(r.Room))
-            details.Add($"📍 ауд. {r.Room}");
+        var details = new List<string> { $"🏫 **{r.GroupName}**" };
+        if (r.ChangeType == "Exam")
+        {
+            // Экзамен пришёл нулевой парой — в карточке её не показываем.
+            details.Add("🎓 ЭКЗАМЕН");
+        }
+        else
+        {
+            details.Add($"🕐 {FormatPairLabel(r)}");
+            if (!string.IsNullOrWhiteSpace(r.Room))
+                details.Add($"📍 ауд. {r.Room}");
+        }
         sb.AppendLine(string.Join(" · ", details));
 
         // Преподаватель идёт вместе с предметом — отдельной строкой не нужен.

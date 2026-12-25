@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import type { LucideIcon } from "lucide-react"
 import {
@@ -20,9 +20,13 @@ import {
 import { fetchJournal } from "@/api/schedule"
 import type { JournalResponse, JournalSubjectGroup } from "@/api/schedule"
 import { useMaxContext } from "@/lib/max-context"
+import { NEW_YEAR_THEME } from "@/lib/holiday-theme"
+import { SnowflakeSpinner } from "@/components/SnowflakeSpinner"
 import {
+  duplicateJournalSubjects,
   formatPairs,
   journalCardKey,
+  journalChipLabel,
   journalDateLabel,
   journalDateParts,
   parseJournalLink,
@@ -114,6 +118,10 @@ export default function JournalView() {
   const [error, setError] = useState<string | null>(null)
   // Список групп нужен один раз: с фильтром сервер отдаёт только выбранную группу.
   const groupsRequestedRef = useRef(false)
+  const duplicatedSubjects = useMemo(
+    () => duplicateJournalSubjects(journal?.subjects ?? []),
+    [journal],
+  )
 
   // Ссылка с парой приходит из расписания, выбор — из этого же экрана.
   useEffect(() => {
@@ -219,6 +227,7 @@ export default function JournalView() {
       <main className="max-app__page">
         <header className="max-app__page-title">
           <Typography.Body className="max-app__muted">
+            {NEW_YEAR_THEME ? "🎄 " : ""}
             {journal?.teacherName ?? "Преподаватель"} · всего пар:{" "}
             {journal?.totalPairCount ?? 0}
           </Typography.Body>
@@ -226,7 +235,7 @@ export default function JournalView() {
 
         {loading ? (
           <div className="max-app__state">
-            <Spinner size={24} />
+            {NEW_YEAR_THEME ? <SnowflakeSpinner className="size-6" /> : <Spinner size={24} />}
           </div>
         ) : error ? (
           <ScheduleError message={error} onRetry={() => void load()} />
@@ -294,7 +303,7 @@ export default function JournalView() {
                     }
                     onClick={() => setSubjectKey(key)}
                   >
-                    {group.subject}
+                    {journalChipLabel(group, duplicatedSubjects)}
                     <span className="max-app__note">{group.pairCount}</span>
                   </button>
                 )

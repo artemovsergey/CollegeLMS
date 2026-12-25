@@ -37,6 +37,9 @@ public static class BotScreens
             },
         };
 
-        return ($"🏠 *Главное меню*\n\n{entity}", buttons);
+        var text =
+            $"{(options.NewYearTheme ? HolidayTheme.Tree : "🏠")} *{HolidayTheme.Suffix("Главное меню", options.NewYearTheme)}*\n\n{entity}";
+
+        return (text, buttons);
     }
 }

@@ -8,10 +8,7 @@ using CollegeLMS.API.Interfaces;
 using CollegeLMS.API.Response;
 using CollegeLMS.Tests.Integration;
 using Microsoft.Extensions.DependencyInjection;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Jpeg;
-using SixLabors.ImageSharp.PixelFormats;
-using SixLabors.ImageSharp.Processing;
+using SkiaSharp;
 
 namespace CollegeLMS.Tests.Integration.Controllers;
 
@@ -293,10 +290,12 @@ public class AuthControllerTests : BaseIntegrationTest
 
     private static byte[] CreateJpegBytes()
     {
-        using var image = new Image<Rgba32>(4, 4);
-        image.Mutate(x => x.BackgroundColor(Color.Red));
-        using var ms = new MemoryStream();
-        image.Save(ms, new JpegEncoder { Quality = 80 });
-        return ms.ToArray();
+        using var bitmap = new SKBitmap(4, 4);
+        using (var canvas = new SKCanvas(bitmap))
+            canvas.Clear(SKColors.Red);
+
+        using var image = SKImage.FromBitmap(bitmap);
+        using var data = image.Encode(SKEncodedImageFormat.Jpeg, 80);
+        return data.ToArray();
     }
 }

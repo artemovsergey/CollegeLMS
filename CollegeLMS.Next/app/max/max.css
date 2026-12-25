@@ -374,6 +374,20 @@
   background: var(--color-tint-primary);
 }
 
+/* Пара учебной практики (УП): подсвечиваем фон ячейки вместо отдельного
+   баннера — день практики читается прямо в списке пар. */
+.max-schedule__cell--practice {
+  background: var(--color-tint-positive);
+}
+
+.max-schedule__cell--practice.max-schedule__cell--current {
+  background: color-mix(
+    in srgb,
+    var(--color-tint-positive) 70%,
+    var(--color-tint-primary)
+  );
+}
+
 /* Пара, открывающая карточку журнала: приём тот же, что у кликабельных
    ячеек MAX, но без чужой разметки — вкладку и карточку красит сам список. */
 .max-schedule__cell--link {
@@ -625,11 +639,6 @@
   background: var(--color-card);
 }
 
-.max-layers__practice--up {
-  border-color: color-mix(in srgb, var(--text-positive) 40%, transparent);
-  background: var(--color-tint-positive);
-}
-
 .max-layers__practice--pp {
   border-color: color-mix(
     in srgb,
@@ -637,11 +646,6 @@
     transparent
   );
   background: var(--color-tint-attention);
-}
-
-.max-layers__practice-badge--up {
-  color: var(--text-positive);
-  background: color-mix(in srgb, var(--text-positive) 18%, var(--color-card));
 }
 
 .max-layers__practice-badge--pp {
@@ -985,4 +989,356 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+/* Новогоднее оформление: снегопад и гирлянда.
+   Флаг NEXT_PUBLIC_NEW_YEAR_THEME (lib/holiday-theme.ts), по умолчанию включён.
+   Анимация объявляется только внутри prefers-reduced-motion: no-preference:
+   при reduced motion снежинки остаются в статичном невидимом состоянии. */
+.max-newyear {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.max-newyear__flake {
+  position: absolute;
+  top: -24px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.max-newyear__flake:nth-child(1) { left: 4%; }
+.max-newyear__flake:nth-child(2) { left: 14%; }
+.max-newyear__flake:nth-child(3) { left: 26%; }
+.max-newyear__flake:nth-child(4) { left: 38%; }
+.max-newyear__flake:nth-child(5) { left: 50%; }
+.max-newyear__flake:nth-child(6) { left: 61%; }
+.max-newyear__flake:nth-child(7) { left: 72%; }
+.max-newyear__flake:nth-child(8) { left: 82%; }
+.max-newyear__flake:nth-child(9) { left: 91%; }
+.max-newyear__flake:nth-child(10) { left: 97%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .max-newyear__flake {
+    animation: max-newyear-fall 24s linear infinite;
+  }
+
+  .max-newyear__flake:nth-child(1) { animation-delay: -2s; animation-duration: 19s; font-size: 10px; }
+  .max-newyear__flake:nth-child(2) { animation-delay: -11s; animation-duration: 27s; }
+  .max-newyear__flake:nth-child(3) { animation-delay: -5s; animation-duration: 22s; font-size: 16px; }
+  .max-newyear__flake:nth-child(4) { animation-delay: -17s; animation-duration: 31s; }
+  .max-newyear__flake:nth-child(5) { animation-delay: -8s; animation-duration: 25s; font-size: 10px; }
+  .max-newyear__flake:nth-child(6) { animation-delay: -21s; animation-duration: 29s; }
+  .max-newyear__flake:nth-child(7) { animation-delay: -3s; animation-duration: 21s; font-size: 15px; }
+  .max-newyear__flake:nth-child(8) { animation-delay: -13s; animation-duration: 26s; }
+  .max-newyear__flake:nth-child(9) { animation-delay: -7s; animation-duration: 23s; font-size: 11px; }
+  .max-newyear__flake:nth-child(10) { animation-delay: -19s; animation-duration: 30s; }
+}
+
+@keyframes max-newyear-fall {
+  0% {
+    transform: translate3d(0, -24px, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.6;
+  }
+  90% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate3d(10px, 105vh, 0);
+    opacity: 0;
+  }
+}
+
+/* Новогодняя тема (класс max-app--newyear): гирлянда на текущей паре,
+   номера пар-шары. Выключается вместе с темой. */
+/* Текущая пара: по периметру ячейки висит гирлянда из провисающего провода
+   и лампочек трёх групп. Движение включается только без reduced motion. */
+.max-app--newyear .max-schedule__cell--current {
+  position: relative;
+  box-shadow:
+    0 0 10px color-mix(in srgb, var(--warning) 24%, transparent),
+    0 0 20px color-mix(in srgb, var(--accent-themed) 16%, transparent);
+}
+
+/* Под гирляндой фон не нужен: строка выглядит как обычная пара.
+   У пары практики остаётся её собственный зелёный оттенок. */
+.max-app--newyear .max-schedule__cell--current {
+  background: transparent;
+}
+
+.max-app--newyear .max-schedule__cell--practice.max-schedule__cell--current {
+  background: var(--color-tint-positive);
+}
+
+/* Провод гирлянды провисает дугами между точками крепления. Сами лампочки —
+   отдельные DOM-элементы .max-garland__bulb (см. GarlandBulbs.tsx): у каждой
+   своя фаза мерцания, поэтому они переливаются независимо. */
+.max-app--newyear .max-schedule__cell--current::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  --garland-wire: color-mix(in srgb, var(--success) 60%, var(--color-border));
+  /* Период узора в процентах: провисания всегда совпадают с лампочками,
+     которые расставлены по той же сетке (6 по горизонтали, 2 по вертикали). */
+  background-image:
+    radial-gradient(ellipse 50% 44.44% at 50% 0, transparent 0 88%, var(--garland-wire) 90% 98%, transparent 100%),
+    radial-gradient(ellipse 50% 44.44% at 50% 100%, transparent 0 88%, var(--garland-wire) 90% 98%, transparent 100%),
+    radial-gradient(ellipse 27.78% 50% at 0 50%, transparent 0 88%, var(--garland-wire) 90% 98%, transparent 100%),
+    radial-gradient(ellipse 27.78% 50% at 100% 50%, transparent 0 88%, var(--garland-wire) 90% 98%, transparent 100%);
+  background-size: 16.667% 9px, 16.667% 9px, 9px 50%, 9px 50%;
+  background-position: 0 0, 0 100%, 0 0, 100% 0;
+  background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+}
+
+/* Лампочки: 16 точек вокруг пары. Цвет и фаза мерцания чередуются через
+   nth-child, поэтому каждая меняет яркость в своё время. */
+.max-garland {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Насыщенные «электрические» оттенки; белым остаётся только искра-блик. */
+  --bulb-amber: var(--warning);
+  --bulb-green: var(--success);
+  --bulb-blue: var(--accent-themed);
+  --bulb-red: var(--destructive);
+}
+
+.max-garland__bulb {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, currentColor 60%, transparent),
+    0 0 4px color-mix(in srgb, currentColor 80%, transparent);
+  transform: translate(-50%, -50%);
+}
+
+.max-garland__bulb:nth-child(4n + 1) { color: var(--bulb-amber); }
+.max-garland__bulb:nth-child(4n + 2) { color: var(--bulb-green); }
+.max-garland__bulb:nth-child(4n + 3) { color: var(--bulb-blue); }
+.max-garland__bulb:nth-child(4n) { color: var(--bulb-red); }
+
+/* Позиции: лампочка висит ровно под каждым провисом провода. */
+.max-garland__bulb:nth-child(1) { top: 4px; left: 8.33%; }
+.max-garland__bulb:nth-child(2) { top: 4px; left: 25%; }
+.max-garland__bulb:nth-child(3) { top: 4px; left: 41.67%; }
+.max-garland__bulb:nth-child(4) { top: 4px; left: 58.33%; }
+.max-garland__bulb:nth-child(5) { top: 4px; left: 75%; }
+.max-garland__bulb:nth-child(6) { top: 4px; left: 91.67%; }
+.max-garland__bulb:nth-child(7) { top: calc(100% - 4px); left: 8.33%; }
+.max-garland__bulb:nth-child(8) { top: calc(100% - 4px); left: 25%; }
+.max-garland__bulb:nth-child(9) { top: calc(100% - 4px); left: 41.67%; }
+.max-garland__bulb:nth-child(10) { top: calc(100% - 4px); left: 58.33%; }
+.max-garland__bulb:nth-child(11) { top: calc(100% - 4px); left: 75%; }
+.max-garland__bulb:nth-child(12) { top: calc(100% - 4px); left: 91.67%; }
+.max-garland__bulb:nth-child(13) { top: 25%; left: 2.5px; }
+.max-garland__bulb:nth-child(14) { top: 75%; left: 2.5px; }
+.max-garland__bulb:nth-child(15) { top: 25%; left: calc(100% - 2.5px); }
+.max-garland__bulb:nth-child(16) { top: 75%; left: calc(100% - 2.5px); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Каждая лампочка мерцает и меняет цвет: у двух анимаций свои задержки
+     и длительности, поэтому в любой момент все лампочки разные. */
+  .max-garland__bulb {
+    animation:
+      max-bulb-twinkle 3.2s ease-in-out infinite,
+      max-bulb-color 7.5s linear infinite;
+  }
+
+  .max-garland__bulb:nth-child(3n + 1) {
+    animation-delay: -0.4s, -1.3s;
+    animation-duration: 2.8s, 6.1s;
+  }
+
+  .max-garland__bulb:nth-child(3n + 2) {
+    animation-delay: -1.7s, -3.4s;
+    animation-duration: 3.9s, 8.3s;
+  }
+
+  .max-garland__bulb:nth-child(3n) {
+    animation-delay: -2.9s, -5.2s;
+    animation-duration: 4.7s, 9.7s;
+  }
+
+  /* Индивидуальные фазы: задержки идут по квазислучайной лестнице, поэтому
+     соседние лампочки не мигают синхронно и рисунок долго не повторяется. */
+  .max-garland__bulb:nth-child(1) { animation-delay: -0.2s, -1.3s; }
+  .max-garland__bulb:nth-child(2) { animation-delay: -1.1s, -4.2s; }
+  .max-garland__bulb:nth-child(3) { animation-delay: -2.3s, -2.8s; }
+  .max-garland__bulb:nth-child(4) { animation-delay: -0.9s, -6.1s; }
+  .max-garland__bulb:nth-child(5) { animation-delay: -1.9s, -0.6s; }
+  .max-garland__bulb:nth-child(6) { animation-delay: -0.5s, -5.2s; }
+  .max-garland__bulb:nth-child(7) { animation-delay: -2.6s, -3.4s; }
+  .max-garland__bulb:nth-child(8) { animation-delay: -1.5s, -1.9s; }
+  .max-garland__bulb:nth-child(9) { animation-delay: -0.7s, -7.1s; }
+  .max-garland__bulb:nth-child(10) { animation-delay: -2.1s, -2.2s; }
+  .max-garland__bulb:nth-child(11) { animation-delay: -1.3s, -4.9s; }
+  .max-garland__bulb:nth-child(12) { animation-delay: -0.4s, -0.9s; }
+  .max-garland__bulb:nth-child(13) { animation-delay: -2.4s, -5.8s; }
+  .max-garland__bulb:nth-child(14) { animation-delay: -1.7s, -3.1s; }
+  .max-garland__bulb:nth-child(15) { animation-delay: -0.8s, -6.6s; }
+  .max-garland__bulb:nth-child(16) { animation-delay: -2.0s, -2.4s; }
+}
+
+@keyframes max-bulb-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+/* Цвет идёт по кругу палитры: каждая лампочка в своей точке цикла.
+   Насыщенный цвет держится дольше, переходы короткие. */
+@keyframes max-bulb-color {
+  0%,
+  22% {
+    color: var(--bulb-amber);
+  }
+  25%,
+  47% {
+    color: var(--bulb-green);
+  }
+  50%,
+  72% {
+    color: var(--bulb-blue);
+  }
+  75%,
+  97% {
+    color: var(--bulb-red);
+  }
+  100% {
+    color: var(--bulb-amber);
+  }
+}
+
+
+/* Номер пары превращается в ёлочный шар: насыщенное стекло с белым бликом,
+   отражённым светом, затемнённой кромкой и латунной шапочкой.
+   Блик берёт --destructive-foreground: он белый в обеих темах, как и должно
+   быть у зеркального отражения лампы. */
+.max-app--newyear .max-schedule__pair {
+  position: relative;
+  --bauble-base: var(--destructive);
+  border-radius: 50%;
+  color: var(--destructive-foreground);
+  background:
+    /* резкая искра от лампы */
+    radial-gradient(
+      circle at 31% 23%,
+      var(--destructive-foreground) 0 1.5px,
+      transparent 2.5px
+    ),
+    /* мягкий блик-полумесяц */
+    radial-gradient(
+      ellipse 44% 30% at 33% 27%,
+      color-mix(in srgb, var(--destructive-foreground) 70%, transparent) 0 35%,
+      transparent 100%
+    ),
+    /* отражённый свет на дне шара */
+    radial-gradient(
+      ellipse 46% 34% at 68% 84%,
+      color-mix(in srgb, var(--warning) 26%, transparent) 0 18%,
+      transparent 100%
+    ),
+    /* затемнённая кромка */
+    radial-gradient(
+      circle at 50% 50%,
+      transparent 54%,
+      color-mix(in srgb, var(--fg) 30%, transparent) 100%
+    ),
+    /* стекло: тёплый центр, насыщенный цвет, тёмный край */
+    radial-gradient(
+      circle at 38% 32%,
+      color-mix(in srgb, var(--bauble-base) 72%, var(--warning)) 0 12%,
+      var(--bauble-base) 48%,
+      color-mix(in srgb, var(--bauble-base) 62%, var(--fg)) 100%
+    );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--fg) 10%, transparent),
+    0 1px 3px color-mix(in srgb, var(--fg) 22%, transparent);
+}
+
+/* Разноцветные шары: цвет стекла зависит от номера пары (1 — красный,
+   2 — зелёный, 3 — синий, дальше по кругу). Текст берём --background: он
+   белый в светлой теме и тёмный в тёмной, т.е. контрастный и к насыщенному
+   зелёному, и к синему стеклу. */
+.max-app--newyear .max-schedule__pair--v1 {
+  --bauble-base: var(--success);
+  color: var(--background);
+}
+
+.max-app--newyear .max-schedule__pair--v2 {
+  --bauble-base: var(--accent-themed);
+  color: var(--background);
+}
+
+/* Ушко подвеса: тонкое латунное кольцо над шапочкой. */
+.max-app--newyear .max-schedule__pair::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  transform: translateX(-50%);
+  border: 1px solid color-mix(in srgb, var(--warning) 55%, var(--card));
+  border-bottom-color: color-mix(in srgb, var(--warning) 30%, var(--fg));
+  border-radius: 50%;
+  box-shadow: 0 0 2px color-mix(in srgb, var(--warning) 35%, transparent);
+}
+
+/* Шапочка-подвес: латунная юбка с переливом, бликом и тенью на шаре. */
+.max-app--newyear .max-schedule__pair::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  width: 12px;
+  height: 5px;
+  transform: translateX(-50%);
+  clip-path: polygon(18% 0, 82% 0, 94% 45%, 100% 100%, 0 100%, 6% 45%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--warning) 25%, var(--card)) 0 20%,
+    color-mix(in srgb, var(--warning) 70%, var(--card)) 20% 45%,
+    color-mix(in srgb, var(--warning) 95%, var(--card)) 45% 60%,
+    color-mix(in srgb, var(--warning) 55%, var(--card)) 60% 82%,
+    color-mix(in srgb, var(--warning) 45%, var(--fg)) 82% 100%
+  );
+  filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--fg) 30%, transparent));
+}
+
+.max-app--newyear .max-schedule__pair--current {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--warning) 32%, transparent),
+    0 0 10px color-mix(in srgb, var(--warning) 55%, transparent),
+    0 1px 3px color-mix(in srgb, var(--fg) 22%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .max-app--newyear .max-schedule__pair--current {
+    animation: max-ornament-glow 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes max-ornament-glow {
+  50% {
+    box-shadow: 0 0 14px color-mix(in srgb, var(--accent-themed) 55%, transparent);
+  }
 }

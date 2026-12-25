@@ -1,10 +1,8 @@
 using CollegeLMS.API.Dtos;
 using CollegeLMS.API.Response;
+using CollegeLMS.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Jpeg;
-using SixLabors.ImageSharp.Processing;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace CollegeLMS.API.Controllers;
@@ -51,36 +49,11 @@ public class UploadController : ControllerBase
         var outputPath = Path.Combine(uploadsDir, $"{fileId}.jpg");
 
         await using var inputStream = file.OpenReadStream();
-        using var image = await Image.LoadAsync(inputStream, ct);
+        using var loaded = ImageProcessor.Load(inputStream);
+        using var scaled = ImageProcessor.ScaleToWidth(loaded, 1200);
+        using var framed = ImageProcessor.FitHeight(scaled, 600);
 
-        if (image.Width > 1200)
-        {
-            var ratio = (double)1200 / image.Width;
-            var newHeight = (int)(image.Height * ratio);
-            image.Mutate(x => x.Resize(1200, newHeight));
-        }
-
-        if (image.Height > 600)
-        {
-            var cropY = (image.Height - 600) / 2;
-            image.Mutate(x => x.Crop(new Rectangle(0, cropY, image.Width, 600)));
-        }
-        else if (image.Height < 600)
-        {
-            image.Mutate(x =>
-                x.Resize(
-                    new ResizeOptions
-                    {
-                        Size = new Size(image.Width, 600),
-                        Mode = ResizeMode.BoxPad,
-                        PadColor = Color.White,
-                    }
-                )
-            );
-        }
-
-        var encoder = new JpegEncoder { Quality = 85 };
-        await image.SaveAsync(outputPath, encoder, ct);
+        await ImageProcessor.SaveJpegAsync(framed, outputPath, 85, ct);
 
         var url = $"/uploads/news/{fileId}.jpg";
 

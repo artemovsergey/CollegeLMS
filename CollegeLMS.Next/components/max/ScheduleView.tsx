@@ -21,6 +21,8 @@ import type { ScheduleMeta } from "@/api/schedule"
 import type { ScheduleDayView, ScheduleWeekView } from "@/types/schedule"
 import { DAYS } from "@/types/schedule"
 import { useMaxContext, type ViewContext } from "@/lib/max-context"
+import { NEW_YEAR_THEME } from "@/lib/holiday-theme"
+import { SnowflakeSpinner } from "@/components/SnowflakeSpinner"
 import { parseMaxDeepLink } from "@/lib/max-deeplink"
 import { formatDay, pluralPairs } from "@/lib/max-lesson"
 import DayFeed from "@/components/max/DayFeed"
@@ -208,6 +210,7 @@ export default function ScheduleView() {
   const dayHasContent =
     dayData !== null &&
     (dayData.entries.length > 0 ||
+      dayData.exams.length > 0 ||
       dayData.inserts.length > 0 ||
       dayData.practices.length > 0 ||
       dayData.isNonWorking ||
@@ -219,6 +222,7 @@ export default function ScheduleView() {
     weekData.days.some(
       (day) =>
         day.entries.length > 0 ||
+        day.exams.length > 0 ||
         day.inserts.length > 0 ||
         day.practices.length > 0 ||
         day.isNonWorking ||
@@ -311,6 +315,7 @@ export default function ScheduleView() {
           <div className="max-schedule__context">
             {contextName ? (
               <Typography.Body className="max-app__muted">
+                {NEW_YEAR_THEME ? "🎄 " : ""}
                 {contextName}
               </Typography.Body>
             ) : null}
@@ -421,7 +426,7 @@ export default function ScheduleView() {
 
         {contextLoading ? (
           <div className="max-app__state">
-            <Spinner size={24} />
+            {NEW_YEAR_THEME ? <SnowflakeSpinner className="size-6" /> : <Spinner size={24} />}
           </div>
         ) : isOutsideSemester ? (
           <div className="max-app__state">
@@ -435,7 +440,7 @@ export default function ScheduleView() {
           </div>
         ) : loading ? (
           <div className="max-app__state">
-            <Spinner size={24} />
+            {NEW_YEAR_THEME ? <SnowflakeSpinner className="size-6" /> : <Spinner size={24} />}
             <Typography.Body>Загрузка…</Typography.Body>
           </div>
         ) : error ? (
@@ -459,6 +464,7 @@ export default function ScheduleView() {
         ) : dayData && dayHasContent ? (
             <DayFeed
               entries={dayData.entries}
+              exams={dayData.exams ?? []}
               inserts={dayData.inserts}
               practices={dayData.practices}
               isSunday={dayData.isSunday}

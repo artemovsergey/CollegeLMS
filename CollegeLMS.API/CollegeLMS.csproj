@@ -43,7 +43,9 @@
 
   <!-- Image Processing -->
   <ItemGroup>
-    <PackageReference Include="SixLabors.ImageSharp" Version="3.1.11" />
+    <PackageReference Include="SkiaSharp" Version="3.119.4" />
+    <!-- Linux-нативы без зависимости от fontconfig: образ aspnet:10.0 её не содержит -->
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.4" />
   </ItemGroup>
 
   <!-- Logging -->

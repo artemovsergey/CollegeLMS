@@ -57,8 +57,7 @@ public class MaxApiFileTests
             var multipart = (MultipartFormDataContent)request.Content!;
             var part = multipart.Single();
             fieldName = part.Headers.ContentDisposition!.Name!.Trim('"');
-            fileName =
-                part.Headers.ContentDisposition.FileName?.Trim('"')
+            fileName = part.Headers.ContentDisposition.FileName?.Trim('"')
                 ?? part.Headers.ContentDisposition.FileNameStar?.Trim('"');
             contentType = part.Headers.ContentType!.MediaType;
             uploaded = part.ReadAsByteArrayAsync().GetAwaiter().GetResult();
@@ -95,8 +94,7 @@ public class MaxApiFileTests
             var multipart = (MultipartFormDataContent)request.Content!;
             var part = multipart.Single();
             fieldName = part.Headers.ContentDisposition!.Name!.Trim('"');
-            fileName =
-                part.Headers.ContentDisposition.FileName?.Trim('"')
+            fileName = part.Headers.ContentDisposition.FileName?.Trim('"')
                 ?? part.Headers.ContentDisposition.FileNameStar?.Trim('"');
             return Json("""{"token":"file-token"}""");
         });

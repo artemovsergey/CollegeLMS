@@ -2,6 +2,7 @@ using CollegeLMS.MaxBot.Clients;
 using CollegeLMS.MaxBot.Data;
 using CollegeLMS.MaxBot.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace CollegeLMS.MaxBot.Services;
 
@@ -9,14 +10,21 @@ public class ScheduleNotifier : BackgroundService
 {
     private readonly IServiceProvider _sp;
     private readonly TimeZoneInfo _tz;
+    private readonly MaxBotOptions _options;
     private readonly ILogger<ScheduleNotifier> _logger;
 
     private readonly TimeSpan _window = TimeSpan.FromMinutes(15);
 
-    public ScheduleNotifier(IServiceProvider sp, TimeZoneInfo tz, ILogger<ScheduleNotifier> logger)
+    public ScheduleNotifier(
+        IServiceProvider sp,
+        TimeZoneInfo tz,
+        IOptions<MaxBotOptions> options,
+        ILogger<ScheduleNotifier> logger
+    )
     {
         _sp = sp;
         _tz = tz;
+        _options = options.Value;
         _logger = logger;
     }
 
@@ -166,7 +174,8 @@ public class ScheduleNotifier : BackgroundService
                 var text = MessageFormatter.FormatDaySchedule(
                     day,
                     entityName,
-                    showGroup: user.Role == "teacher"
+                    showGroup: user.Role == "teacher",
+                    newYear: _options.NewYearTheme
                 );
 
                 await max.SendMessageAsync(user.MaxChatId, text, ct: ct);

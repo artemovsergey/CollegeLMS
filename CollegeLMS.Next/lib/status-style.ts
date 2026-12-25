@@ -72,6 +72,7 @@ export const CHANGE_TYPE_STYLE: Record<CorrectionChangeType, string> = {
   Remove: pill("destructive"),
   Replace: pill("primary"),
   Move: pill("warning"),
+  Exam: pill("success"),
 }
 
 /**
@@ -148,7 +149,9 @@ export const BATCH_STATUS_STYLE: Record<"Draft" | "Applied", string> = {
  * плотнее: это управляющий элемент, а не статус, и он должен читаться как
  * кнопка выбора.
  */
-export function choiceBlock(token: "success" | "destructive"): string {
+export function choiceBlock(
+  token: "success" | "destructive" | "warning",
+): string {
   return `border-${token}/40 bg-${token}/5 text-${token}`
 }
 

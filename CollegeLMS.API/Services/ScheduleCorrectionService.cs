@@ -596,6 +596,10 @@ public class ScheduleCorrectionService(
             var note = ws.Cell(row, 7).GetString().Trim();
 
             var pairNumber = ParsePair(pairValue);
+            // Экзамен приходит из файла диспетчера без номера пары: «ЭКЗАМЕН» —
+            // отдельная операция с парой 0, преподаватель ей не нужен.
+            var isExam = string.Equals(addSubject, "ЭКЗАМЕН", StringComparison.OrdinalIgnoreCase);
+            var pair = pairNumber ?? 0;
 
             var anyContent =
                 groupName.Length > 0
@@ -615,7 +619,7 @@ public class ScheduleCorrectionService(
                 continue;
             }
 
-            if (pairNumber is not { } pair || pair < 1 || pair > 8)
+            if (!isExam && (pair < 1 || pair > 8))
             {
                 errors.Add(
                     Error(
@@ -644,7 +648,7 @@ public class ScheduleCorrectionService(
                 continue;
             }
 
-            if (hasAdd && (addSubject.Length > 0) != (addTeacher.Length > 0))
+            if (!isExam && hasAdd && (addSubject.Length > 0) != (addTeacher.Length > 0))
             {
                 errors.Add(
                     Error(
@@ -717,7 +721,9 @@ public class ScheduleCorrectionService(
             }
 
             Guid? addTeacherId = null;
-            if (addTeacher.Length > 0)
+            // Постороннее имя преподавателя в строке экзамена игнорируется:
+            // экзамен не имеет преподавателя, резолвить это имя не нужно.
+            if (!isExam && addTeacher.Length > 0)
             {
                 var t = await FindTeacherAsync(addTeacher, ct);
                 if (t is null)
@@ -739,9 +745,38 @@ public class ScheduleCorrectionService(
             var changeType = (hasRemove, hasAdd) switch
             {
                 (true, false) => ScheduleChangeType.Remove,
+                (false, true) when isExam => ScheduleChangeType.Exam,
                 (false, true) => ScheduleChangeType.Add,
                 _ => ScheduleChangeType.Replace,
             };
+
+            if (changeType == ScheduleChangeType.Exam)
+            {
+                // Пара в исходной строке экзамена может быть пустой или посторонней —
+                // в расписании экзамен всегда идёт с парой 0. Ни преподаватель, ни
+                // примечание «вм.X», ни «снимаемые» поля к нему не относятся.
+                entries.Add(
+                    new CorrectionPreviewEntry
+                    {
+                        Row = row,
+                        GroupId = group.Id,
+                        GroupName = group.Name,
+                        ChangeType = ScheduleChangeType.Exam,
+                        DayOfWeek = (int)date.DayOfWeek,
+                        Week = week,
+                        NumberPair = 0,
+                        Subject = "ЭКЗАМЕН",
+                        TeacherId = null,
+                        TeacherName = null,
+                        Note = null,
+                        RemovedSubject = null,
+                        RemovedTeacherId = null,
+                        RemovedTeacherName = null,
+                        RemovedNumberPair = null,
+                    }
+                );
+                continue;
+            }
 
             var noteOldPair = CorrectionNotes.MovePair(note);
             var rowEntries = new List<CorrectionPreviewEntry>();
@@ -2149,8 +2184,7 @@ public class ScheduleCorrectionService(
                 DayOfWeek = history.DayOfWeek,
                 Week = history.Week,
                 ScheduleChanged = scheduleChanged,
-                Message =
-                    message
+                Message = message
                     ?? "Пару уже изменили или перезагрузили расписание: запись журнала удалена, расписание не тронуто.",
             }
         );
@@ -2189,6 +2223,10 @@ public class ScheduleCorrectionService(
 
         switch (history.ChangeType)
         {
+            // Экзамен откатывается как добавление: убираем созданную запись
+            // нулевой пары. Ни снимаемого занятия, ни возвращаемого нет.
+            case ScheduleChangeType.Exam:
+
             // Добавление: убираем созданную пару. Если недели в паре больше нет —
             // удаляем пару целиком, как это делает и применение корректировки.
             // Добавление могло ещё заменить занятие в слоте и/или освободить

@@ -90,6 +90,8 @@ services:
       dockerfile: Dockerfile
       args:
         NEXT_PUBLIC_API_URL: ""
+        # Новогоднее оформление мини-приложения: false выключает снегопад и гирлянду.
+        NEXT_PUBLIC_NEW_YEAR_THEME: ${NEXT_PUBLIC_NEW_YEAR_THEME:-true}
     container_name: collegelms-next
     mem_limit: 1g
     memswap_limit: 2g
@@ -171,6 +173,8 @@ services:
       MaxBot__WebhookSecret: ${MAX_BOT_WEBHOOK_SECRET:-}
       MaxBot__BotPublicName: ${MAX_BOT_PUBLIC_NAME:-}
       MaxBot__InternalSecret: ${MAXBOT_INTERNAL_SECRET:-}
+      # Новогоднее оформление сообщений бота: false выключает украшения.
+      MaxBot__NewYearTheme: ${NEW_YEAR_THEME:-true}
       CollegeLmsApi__BaseUrl: http://api:8080
       ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=${MAX_BOT_DB_NAME:-collegelms_maxbot};Username=${DB_USER:-postgres};Password=${DB_PASSWORD:-postgres}
     depends_on:

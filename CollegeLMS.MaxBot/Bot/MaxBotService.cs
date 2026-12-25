@@ -309,10 +309,19 @@ public class MaxBotService : BackgroundService
     }
 
     /// <summary>Приветствие при первом запуске: название бота, описание и основные функции.</summary>
-    private async Task ShowWelcomeAsync(long chatId, CancellationToken ct) =>
+    private async Task ShowWelcomeAsync(long chatId, CancellationToken ct)
+    {
+        var newYear = _options.NewYearTheme;
+        var greeting = HolidayTheme.Greeting(newYear);
         await _max.SendMessageAsync(
             chatId,
-            "📚 *Расписание колледжа*\n\n"
+            (
+                newYear
+                    ? $"{HolidayTheme.Tree} *Расписание колледжа* {HolidayTheme.Snowflake}"
+                    : "📚 *Расписание колледжа*"
+            )
+                + "\n\n"
+                + (greeting.Length > 0 ? greeting + "\n\n" : "")
                 + "Я бот расписания: слежу за изменениями и присылаю расписание на день.\n\n"
                 + "Что умею:\n"
                 + "• 📅 открывать расписание на день и неделю в мини-приложении;\n"
@@ -321,6 +330,7 @@ public class MaxBotService : BackgroundService
                 + "Выбери, кто ты, и найди себя поиском.",
             ct: ct
         );
+    }
 
     private async Task HandleMessageAsync(
         long chatId,
@@ -495,8 +505,8 @@ public class MaxBotService : BackgroundService
 
         var prompt =
             target == "student"
-                ? "👨‍🎓 *Студент*\n\nНапиши номер или название группы — я найду её в списке."
-                : "👨‍🏫 *Преподаватель*\n\nНапиши ФИО преподавателя (или его часть) — я найду его в списке.";
+                ? $"👨‍🎓 *{HolidayTheme.Suffix("Студент", _options.NewYearTheme)}*\n\nНапиши номер или название группы — я найду её в списке."
+                : $"👨‍🏫 *{HolidayTheme.Suffix("Преподаватель", _options.NewYearTheme)}*\n\nНапиши ФИО преподавателя (или его часть) — я найду его в списке.";
 
         await _max.SendInlineKeyboardAsync(
             chatId,
@@ -694,7 +704,7 @@ public class MaxBotService : BackgroundService
         {
             await _max.SendInlineKeyboardAsync(
                 chatId,
-                "🏠 *Главное меню*\n\n"
+                $"{(_options.NewYearTheme ? HolidayTheme.Tree : "🏠")} *{HolidayTheme.Suffix("Главное меню", _options.NewYearTheme)}*\n\n"
                     + "Текущий выбор: не задан\n\n"
                     + "Выбери, кто ты, и найди себя поиском.",
                 [
@@ -770,7 +780,8 @@ public class MaxBotService : BackgroundService
             : null;
         var entity = groupName ?? teacherName ?? "не задан";
 
-        var text = $"⚙️ *Настройки*\n\nТекущий выбор: {entity}";
+        var text =
+            $"⚙️ *{HolidayTheme.Suffix("Настройки", _options.NewYearTheme)}*\n\nТекущий выбор: {entity}";
 
         var buttons = new List<List<MaxButton>>
         {
@@ -834,7 +845,7 @@ public class MaxBotService : BackgroundService
         var status = settings.NotifyEnabled ? "включено ✅" : "выключено ❌";
 
         var text =
-            $"🔔 *Уведомления*\n\n"
+            $"🔔 *{HolidayTheme.Suffix("Уведомления", _options.NewYearTheme)}*\n\n"
             + $"Расписание на день: {status}\n"
             + $"Дни: {notifyDays}\n"
             + $"⏰ Время до начала занятий: {settings.NotifyTime:hh\\:mm} (МСК)\n\n"

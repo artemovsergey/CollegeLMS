@@ -3,6 +3,8 @@
 import { cn } from "@/lib/utils"
 import { AlertCircle, Inbox, RefreshCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { SnowflakeSpinner } from "@/components/SnowflakeSpinner"
+import { NEW_YEAR_THEME } from "@/lib/holiday-theme"
 
 /**
  * Состояния страницы. Один набор на продукт.
@@ -21,6 +23,7 @@ import { Button } from "@/components/ui/button"
  */
 
 const spinnerSize = { sm: "size-4 border-2", md: "size-8 border-4", lg: "size-12 border-4" }
+const flakeSize = { sm: "size-4", md: "size-8", lg: "size-12" }
 
 interface LoadingSpinnerProps {
   size?: keyof typeof spinnerSize
@@ -47,12 +50,16 @@ export function LoadingSpinner({
         className,
       )}
     >
-      <span
-        className={cn(
-          "animate-spin rounded-full border-muted border-t-primary",
-          spinnerSize[size],
-        )}
-      />
+      {NEW_YEAR_THEME ? (
+        <SnowflakeSpinner className={flakeSize[size]} />
+      ) : (
+        <span
+          className={cn(
+            "animate-spin rounded-full border-muted border-t-primary",
+            spinnerSize[size],
+          )}
+        />
+      )}
       {label && <span className="sr-only">{label}</span>}
     </div>
   )

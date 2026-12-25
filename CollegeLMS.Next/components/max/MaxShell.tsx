@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation"
 import { CalendarDays, History, BookOpen } from "lucide-react"
 import type { ReactNode } from "react"
 import { useMaxContext } from "@/lib/max-context"
+import { NEW_YEAR_THEME } from "@/lib/holiday-theme"
+import NewYearDecor from "@/components/max/NewYearDecor"
 
 const BASE_TABS = [
   { href: "/max/schedule", label: "Расписание", icon: CalendarDays },
@@ -23,7 +25,8 @@ export default function MaxShell({ children }: { children: ReactNode }) {
   const isActive = (href: string) => pathname.startsWith(href)
 
   return (
-    <div className="max-app">
+    <div className={`max-app${NEW_YEAR_THEME ? " max-app--newyear" : ""}`}>
+      {NEW_YEAR_THEME ? <NewYearDecor /> : null}
       <div className="max-app__content pb-20">{children}</div>
       <nav className="max-app__tabbar" aria-label="Разделы">
         {tabs.map((tab) => (

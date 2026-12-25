@@ -66,6 +66,27 @@ const PRACTICE = {
   note: null,
 }
 
+const UP_ENTRY = {
+  ...ENTRY,
+  id: "up1",
+  subject: "УП.01 Разработка программных модулей",
+  lessonType: "Practice",
+  isPractice: true,
+  practiceName: "УП.01 Разработка программных модулей",
+  numberPair: 3,
+  room: "",
+}
+
+const UP_PRACTICE = {
+  ...PRACTICE,
+  id: "p2",
+  kind: "Up",
+  name: "УП.01 Разработка программных модулей",
+  dateFrom: "2026-09-07T00:00:00Z",
+  dateTo: "2026-09-07T00:00:00Z",
+  days: [{ date: "2026-09-07T00:00:00Z", pairNumbers: [3] }],
+}
+
 function ok(data: unknown) {
   return { isSuccess: true, data, errorMessage: null, statusCode: 200 }
 }
@@ -815,6 +836,77 @@ test.describe("MAX mini-app", () => {
     await expect(page.getByText(/Пар: /)).toHaveCount(0)
   })
 
+  test("Журнал: чипы с одинаковым предметом различаются группой", async ({
+    page,
+  }) => {
+    await loginMaxProfile(page, {
+      maxUserId: 2,
+      role: "Teacher",
+      groupId: null,
+      groupName: null,
+      teacherId: "t1",
+      teacherName: "Артёмов С.В.",
+    })
+    await page.route("**/api/schedule/journal**", (route) =>
+      route.fulfill(
+        inlineJson(
+          ok({
+            teacherId: "t1",
+            teacherName: "Артёмов С.В.",
+            subjects: [
+              {
+                groupId: "g-245",
+                groupName: "ИП 245",
+                subject: "УП.01 Разработка программных модулей",
+                pairCount: 18,
+                items: [
+                  {
+                    week: 12,
+                    dayOfWeek: 2,
+                    date: "2026-11-23T00:00:00Z",
+                    numberPairs: [3],
+                    changeTypes: [],
+                  },
+                ],
+              },
+              {
+                groupId: "g-246",
+                groupName: "ИП 246",
+                subject: "УП.01 Разработка программных модулей",
+                pairCount: 18,
+                items: [
+                  {
+                    week: 11,
+                    dayOfWeek: 2,
+                    date: "2026-11-16T00:00:00Z",
+                    numberPairs: [3],
+                    changeTypes: [],
+                  },
+                ],
+              },
+            ],
+            totalPairCount: 36,
+          }),
+        ),
+      ),
+    )
+
+    await page.goto("/max/journal", { waitUntil: "domcontentloaded" })
+
+    const chips = page
+      .getByRole("group", { name: "Фильтр по предмету" })
+      .locator("button")
+    await expect(chips).toHaveCount(2)
+    await expect(chips.nth(0)).toContainText(
+      "ИП 245 · УП.01 Разработка программных модулей",
+    )
+    await expect(chips.nth(1)).toContainText(
+      "ИП 246 · УП.01 Разработка программных модулей",
+    )
+    const labels = await chips.allTextContents()
+    expect(new Set(labels).size).toBe(labels.length)
+  })
+
   test("MAX initData: поздняя загрузка бриджа всё равно логинит", async ({ page }) => {
     let authRequests = 0
     const MAX_TOKEN = "max-jwt-late"
@@ -960,6 +1052,80 @@ test.describe("MAX mini-app", () => {
     expect(url.searchParams.get("groupId")).toBe("g1")
     expect(url.searchParams.get("subject")).toBe("Математика")
     await expect(page.getByText("ПО262 · Математика")).toBeVisible()
+  })
+
+  test("Расписание: УП — пара с подсветкой открывает журнал без баннера", async ({
+    page,
+  }) => {
+    await loginMaxProfile(page, {
+      maxUserId: 2,
+      role: "Teacher",
+      groupId: null,
+      groupName: null,
+      teacherId: "t1",
+      teacherName: "Петренко В.Б.",
+    })
+    // День с УП: бэкенд отдаёт и карточку практики, и синтезированные пары.
+    await page.route(/\/api\/schedule\?.*view=day/, (route) =>
+      route.fulfill(
+        inlineJson(ok(dayView({ entries: [UP_ENTRY], practices: [UP_PRACTICE] }))),
+      ),
+    )
+    await page.route("**/api/schedule/journal**", (route) =>
+      route.fulfill(
+        inlineJson(
+          ok({
+            teacherId: "t1",
+            teacherName: "Петренко В.Б.",
+            subjects: [
+              {
+                groupId: "g1",
+                groupName: "ПО262",
+                subject: "УП.01 Разработка программных модулей",
+                pairCount: 1,
+                items: [
+                  {
+                    week: 2,
+                    dayOfWeek: 1,
+                    date: "2026-09-07T00:00:00",
+                    numberPairs: [3],
+                    changeTypes: [],
+                  },
+                ],
+              },
+            ],
+            totalPairCount: 1,
+          }),
+        ),
+      ),
+    )
+
+    await page.goto("/max/schedule?route=today&groupId=g1", {
+      waitUntil: "networkidle",
+    })
+
+    // Отдельного зелёного баннера УП больше нет: день читается по парам.
+    await expect(page.locator(".max-layers__practice")).toHaveCount(0)
+
+    const practicePair = page.getByRole("button", {
+      name: "Журнал: ПО262 · УП.01 Разработка программных модулей",
+    })
+    await expect(practicePair).toHaveClass(/max-schedule__cell--practice/)
+    await practicePair.click()
+
+    // Клик по паре УП ведёт в ту же карточку журнала, что и обычная пара.
+    await expect(page).toHaveURL(/\/max\/journal\?/)
+    const url = new URL(page.url())
+    expect(url.searchParams.get("teacherId")).toBe("t1")
+    expect(url.searchParams.get("groupId")).toBe("g1")
+    expect(url.searchParams.get("subject")).toBe(
+      "УП.01 Разработка программных модулей",
+    )
+    await expect(
+      page.getByText("ПО262 · УП.01 Разработка программных модулей"),
+    ).toBeVisible()
+    // В карточке есть дата пары, а не только название практики.
+    await expect(page.getByText("Понедельник · Неделя 2")).toBeVisible()
   })
 
   test("Расписание: пара чужого преподавателя не открывает журнал", async ({

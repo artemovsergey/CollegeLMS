@@ -1,7 +1,7 @@
 "use client"
 
 import { useRouter } from "next/navigation"
-import { BellRing, CalendarCheck, CalendarOff, Clock3 } from "lucide-react"
+import { BellRing, CalendarCheck, CalendarOff, Clock3, GraduationCap } from "lucide-react"
 import { CellList, CellSimple, Typography } from "@maxhub/max-ui"
 import type { ScheduleResponse } from "@/types/schedule"
 import type { Practice } from "@/api/practices"
@@ -22,12 +22,16 @@ import { toDateFromTime } from "@/api/schedule"
 import { useMaxContext, type ViewContext } from "@/lib/max-context"
 import { journalHref } from "@/lib/journal"
 import ChangeBadge from "@/components/max/ChangeBadge"
+import GarlandBulbs from "@/components/max/GarlandBulbs"
+import { NEW_YEAR_THEME } from "@/lib/holiday-theme"
 
 type FeedRow =
   | { kind: "entry"; entry: ScheduleResponse }
   | { kind: "insert"; insert: ScheduleInsert }
+  | { kind: "exam"; exam: ScheduleResponse }
 
 function rowStartTime(row: FeedRow): string {
+  if (row.kind === "exam") return ""
   return row.kind === "entry" ? row.entry.startTime : row.insert.startTime
 }
 
@@ -38,10 +42,12 @@ function rowStartTime(row: FeedRow): string {
 function mergeFeedRows(
   entries: ScheduleResponse[],
   inserts: ScheduleInsert[],
+  exams: ScheduleResponse[],
 ): FeedRow[] {
   const rows: FeedRow[] = [
     ...entries.map((entry): FeedRow => ({ kind: "entry", entry })),
     ...inserts.map((insert): FeedRow => ({ kind: "insert", insert })),
+    ...exams.map((exam): FeedRow => ({ kind: "exam", exam })),
   ]
 
   return rows.sort((a, b) => {
@@ -60,6 +66,7 @@ function mergeFeedRows(
 
 export default function DayFeed({
   entries,
+  exams = [],
   inserts = [],
   practices = [],
   isSunday = false,
@@ -73,6 +80,7 @@ export default function DayFeed({
   today = false,
 }: {
   entries: ScheduleResponse[]
+  exams?: ScheduleResponse[]
   inserts?: ScheduleInsert[]
   practices?: Practice[]
   isSunday?: boolean
@@ -89,7 +97,7 @@ export default function DayFeed({
   const router = useRouter()
 
   const sorted = [...entries].sort((a, b) => a.numberPair - b.numberPair)
-  const feedRows = mergeFeedRows(sorted, inserts)
+  const feedRows = mergeFeedRows(sorted, inserts, exams)
   const now = new Date()
   const currentId = today
     ? sorted.find((e) => {
@@ -126,13 +134,18 @@ export default function DayFeed({
   }
 
   // Слои — всё, кроме пар и вставок: они идут общим списком по времени.
+  // УП показываем только парами с подсветкой: её дни уже пришли в entries,
+  // а отдельный баннер дублировал бы их.
+  const practiceCards = practices.filter((practice) => practice.kind !== "Up")
   const hasLayers =
-    isNonWorking || isSunday || isWorkingDay || practices.length > 0
-  // «Нет пар» — для обычного дня без пар, но со слоями (например, только практика).
+    isNonWorking || isSunday || isWorkingDay || practiceCards.length > 0
+  // «Нет пар» — для обычного дня без пар, но со слоями (например, только ПП).
+  // УП без пар в этот день сюда не относится: баннера у неё больше нет.
   const showEmptyNote =
     sorted.length === 0 &&
+    exams.length === 0 &&
     inserts.length === 0 &&
-    practices.length === 0 &&
+    practiceCards.length === 0 &&
     !isNonWorking &&
     !isSunday &&
     !isWorkingDay
@@ -170,7 +183,7 @@ export default function DayFeed({
                 </div>
               ) : null}
 
-              {practices.map((practice) => {
+              {practiceCards.map((practice) => {
                 const name = practiceName(practice)
                 const teachers = practiceTeacherNames(practice)
                 return (
@@ -214,6 +227,25 @@ export default function DayFeed({
       {feedRows.length > 0 ? (
         <CellList mode="island">
           {feedRows.map((row) => {
+            if (row.kind === "exam") {
+              return (
+                <CellSimple
+                  key={`exam-${row.exam.id}`}
+                  separator
+                  title="🎓 ЭКЗАМЕН"
+                  before={
+                    <div className="max-schedule__insert-badge">
+                      <GraduationCap size={16} aria-hidden />
+                    </div>
+                  }
+                  subtitle={
+                    <span className="max-schedule__subtitle">
+                      {row.exam.groupName}
+                    </span>
+                  }
+                />
+              )
+            }
             if (row.kind === "insert") {
               return (
                 <CellSimple
@@ -250,6 +282,7 @@ export default function DayFeed({
                 : ""
             const cellClassName = [
               isCurrent ? "max-schedule__cell--current" : "",
+              entry.isPractice ? "max-schedule__cell--practice" : "",
               journalUrl ? "max-schedule__cell--link" : "",
             ]
               .filter(Boolean)
@@ -281,12 +314,15 @@ export default function DayFeed({
                     : undefined
                 }
                 before={
-                  <div
-                    className={`max-schedule__pair${isCurrent ? " max-schedule__pair--current" : ""}`}
-                    style={{ borderColor: lessonTypeColor(entry.lessonType) }}
-                  >
-                    <Typography.Label>{entry.numberPair}</Typography.Label>
-                  </div>
+                  <>
+                    <div
+                      className={`max-schedule__pair max-schedule__pair--v${(entry.numberPair - 1) % 3}${isCurrent ? " max-schedule__pair--current" : ""}`}
+                      style={{ borderColor: lessonTypeColor(entry.lessonType) }}
+                    >
+                      <Typography.Label>{entry.numberPair}</Typography.Label>
+                    </div>
+                    {isCurrent && NEW_YEAR_THEME ? <GarlandBulbs /> : null}
+                  </>
                 }
                 subtitle={
                   <span className="max-schedule__subtitle-wrap">
